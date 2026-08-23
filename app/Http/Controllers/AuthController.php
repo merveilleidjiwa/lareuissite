@@ -13,8 +13,19 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        // To be implemented for regular users
-        return redirect()->back();
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required'
+        ]);
+
+        $user = \Illuminate\Support\Facades\DB::table('users')->where('email', $request->email)->first();
+        
+        if ($user && \Illuminate\Support\Facades\Hash::check($request->password, $user->password)) {
+            session(['user_id' => $user->id, 'role' => $user->role ?? 'client', 'user_nom' => $user->nom ?? $user->prenom]);
+            return redirect()->route('profil');
+        }
+
+        return redirect()->back()->with('erreur', 'Identifiants incorrects.');
     }
 
     public function registerForm()
@@ -24,8 +35,24 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        // To be implemented
-        return redirect()->back();
+        $request->validate([
+            'prenom' => 'required|string|max:255',
+            'nom' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('users')->insert([
+            'prenom' => $request->prenom,
+            'nom' => $request->nom,
+            'email' => $request->email,
+            'password' => \Illuminate\Support\Facades\Hash::make($request->password),
+            'role' => 'client',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('login')->with('success', 'Compte créé avec succès. Vous pouvez maintenant vous connecter.');
     }
 
     public function registerLivreurForm()
@@ -100,7 +127,7 @@ class AuthController extends Controller
 
     public function logout()
     {
-        // To be implemented
+        session()->flush();
         return redirect()->route('index');
     }
 }

@@ -314,7 +314,8 @@ if (!isset($success)) $success = '';
     </div>
 
     <!-- LOGIN -->
-    <form id="form-login" class="" method="POST" action="">
+    <form id="form-login" class="" method="POST" action="{{ route('login') }}">
+      @csrf
       <div class="card-head">
         <h2 class="title">Bon retour parmi nous</h2>
         <p class="subtitle">Connectez-vous pour retrouver vos paniers bio.</p>
@@ -360,7 +361,8 @@ if (!isset($success)) $success = '';
     </form>
 
     <!-- SIGNUP -->
-    <form id="form-signup" class="active" method="POST" action="">
+    <form id="form-signup" class="active" method="POST" action="{{ route('register') }}">
+      @csrf
       <div class="card-head">
         <h2 class="title">Créer un compte</h2>
         <p class="subtitle">Rejoignez La Réussite Agronomique.</p>
