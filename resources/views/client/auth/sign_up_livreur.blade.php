@@ -360,27 +360,26 @@ if (!isset($success)) $success = '';
     </form>
 
     <!-- SIGNUP -->
-    <form id="form-signup" class="active" method="POST" action="">
+    <form id="form-signup" class="active" method="POST" action="" enctype="multipart/form-data">
       <div class="card-head">
         <h2 class="title">Devenir Livreur</h2>
         <p class="subtitle">Rejoignez l'équipe logistique.</p>
       </div>
 
-      <?php if(!empty($erreur)): ?>
+      <?php if(session('success_livreur')): ?>
+          <div style="background:#ECFDF5; color:#065F46; padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:10px; border:1px solid #34D399; font-weight: bold;">
+              <?php echo session('success_livreur'); ?>
+          </div>
+      <?php elseif(!empty($erreur)): ?>
           <div style="background:#FEF2F2; color:#B91C1C; padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:10px; border:1px solid #FCA5A5;">
               <?php echo htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8'); ?>
           </div>
       <?php endif; ?>
 
-      <div class="row2">
-        <div class="field">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-          <input type="text" name="prenom" required placeholder="Prénom">
-        </div>
-        <div class="field">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-          <input type="text" name="nom" required placeholder="Nom">
-        </div>
+      @csrf
+      <div class="field">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        <input type="text" name="name" required placeholder="Nom et Prénoms">
       </div>
 
       <div class="field">
@@ -390,7 +389,7 @@ if (!isset($success)) $success = '';
 
       <div class="field">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 2 .7 3a2 2 0 0 1-.4 2.1L8 10.1a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2-.5c1 .3 2 .5 3 .6a2 2 0 0 1 1.7 2Z"/></svg>
-        <input type="tel" name="telephone" required placeholder="Ex: 0167424373">
+        <input type="tel" name="phone" required placeholder="Ex: 0167424373">
       </div>
 
       <div class="field">
@@ -399,6 +398,16 @@ if (!isset($success)) $success = '';
         <div class="eye" onclick="togglePw('pw-signup', this)">
             <i class="fas fa-eye"></i>
         </div>
+      </div>
+
+      <div class="field" style="margin-top: 10px;">
+        <label style="font-size: 11px; font-weight: bold; color: #27ae60; display: block; margin-bottom: 5px; margin-left: 5px;">Photo de la Pièce d'Identité *</label>
+        <input type="file" name="photo_id" required accept="image/*" style="padding: 10px; font-size: 13px; cursor: pointer;">
+      </div>
+
+      <div class="field">
+        <label style="font-size: 11px; font-weight: bold; color: #27ae60; display: block; margin-bottom: 5px; margin-left: 5px;">Selfie avec la Pièce d'Identité *</label>
+        <input type="file" name="photo_selfie" required accept="image/*" style="padding: 10px; font-size: 13px; cursor: pointer;">
       </div>
 
       <div class="field">

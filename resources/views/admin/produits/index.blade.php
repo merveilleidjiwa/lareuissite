@@ -26,7 +26,9 @@ $success = '';
     <meta charset="UTF-8">
     <title>Gestion Stocks - La Réussite</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { brand: { green: '#27ae60', light: '#f4fbf7', orange: '#F9A825', dark: '#333333' } } } } }</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/style.css">
     <script>
         function updateFormulairePrix() {
             const cat = document.getElementById('select-cat').value;
@@ -34,6 +36,8 @@ $success = '';
             const prixStandardBox = document.getElementById('box-prix-standard');
             const prixViandeBox = document.getElementById('box-prix-viande');
             const sousCat = document.getElementById('select-sous-cat').value;
+
+            const facturationBox = document.getElementById('box-facturation');
 
             if (cat === 'Viandes et Poissons') {
                 sousCatBox.classList.remove('hidden');
@@ -48,6 +52,22 @@ $success = '';
                 sousCatBox.classList.add('hidden');
                 prixStandardBox.classList.remove('hidden');
                 prixViandeBox.classList.add('hidden');
+            }
+
+            if (cat === 'Packs Sur Mesure' || cat === 'Packs' || cat === 'Packs Promo') {
+                facturationBox.classList.add('hidden');
+            } else {
+                facturationBox.classList.remove('hidden');
+            }
+        }
+
+        function updateQuantiteDefaut() {
+            const unite = document.getElementById('select-unite').value;
+            const qte = document.getElementById('input-qte');
+            if (unite === 'g') {
+                qte.value = 100;
+            } else {
+                qte.value = 1;
             }
         }
     </script>
@@ -97,13 +117,30 @@ $tarif_data = $tarif_content ? json_decode($tarif_content, true) : ['prix_km' =>
                 <input type="text" name="nom" placeholder="Nom du produit" required class="w-full p-3 border rounded-xl bg-gray-50">
                 <select name="categorie" id="select-cat" onchange="updateFormulairePrix()" required class="w-full p-3 border rounded-xl bg-gray-50">
                     <option value="">-- Catégorie --</option>
-                    <option value="Fruits et Légumes">Fruits et Légumes</option>
-                    <option value="Viandes et Poissons">Viandes et Poissons</option>
-                    <option value="Jus Naturels et Bio">Jus Naturels et Bio</option>
+                    @if(isset($categories))
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->name }}">{{ $cat->name }}</option>
+                        @endforeach
+                    @endif
                 </select>
                 <div id="box-sous-cat" class="hidden"><select name="sous_categorie" id="select-sous-cat" onchange="updateFormulairePrix()" class="w-full p-3 border rounded-xl bg-blue-50"><option value="viande">Viande / Volaille</option><option value="poisson">Poisson</option></select></div>
                 <div id="box-prix-standard"><input type="number" name="prix_standard" placeholder="Prix (FCFA)" class="w-full p-3 border rounded-xl font-bold"></div>
                 <div id="box-prix-viande" class="hidden grid grid-cols-3 gap-2 bg-orange-50 p-4 rounded-xl"><input type="number" name="prix_male" placeholder="Mâle"><input type="number" name="prix_femelle" placeholder="Femelle"><input type="number" name="prix_abattu" placeholder="Abattu"></div>
+                
+                <div id="box-facturation" class="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Unité de Facturation</label>
+                        <select name="unite_mesure" id="select-unite" onchange="updateQuantiteDefaut()" class="w-full p-3 border rounded-xl bg-white">
+                            <option value="g">Gramme (g)</option>
+                            <option value="kg">Kilogramme (kg)</option>
+                            <option value="unite">Unité / Pièce</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Quantité (Par défaut)</label>
+                        <input type="number" name="quantite_mesure" id="input-qte" value="100" class="w-full p-3 border rounded-xl bg-white font-bold">
+                    </div>
+                </div>
                 <textarea name="description" placeholder="Description..." required class="w-full p-3 border rounded-xl h-24"></textarea>
                 <div class="mb-6">
                     <label class="text-xs font-bold uppercase text-gray-400 mb-2 block">Photo du produit</label>
@@ -169,33 +206,44 @@ $tarif_data = $tarif_content ? json_decode($tarif_content, true) : ['prix_km' =>
         <div class="bg-white p-8 rounded-[30px] shadow-lg">
             <h2 class="text-2xl font-bold mb-6 text-gray-400 uppercase">Catalogue Actif</h2>
             <div class="space-y-3 max-h-[600px] overflow-y-auto">
-                <?php foreach ($produits as $p): 
-                    // RÈGLE DE SÉCURITÉ :
-                    // 1. Si 'valide' n'existe pas (anciens produits), on affiche (true).
-                    // 2. Si 'valide' existe, on affiche seulement si c'est true.
-                    $afficher = isset($p['valide']) ? $p['valide'] : true;
-
-                    if($afficher === true): ?>
-                    <div class="flex items-center justify-between border-b p-2 hover:bg-gray-50 transition-colors">
-                        <div class="flex items-center gap-3">
+                <?php foreach ($produits as $p): ?>
+                    <div class="flex items-center justify-between border-b p-2 hover:bg-gray-50 transition-colors <?php echo $p['statut'] === 'inactif' ? 'opacity-50 grayscale' : ''; ?>">
+                        <div class="flex items-center gap-3 w-1/2">
                             <img src="/<?php echo $p['image']; ?>" class="w-10 h-10 rounded object-cover border shadow-sm">
                             <div>
                                 <span class="text-xs font-bold block"><?php echo $p['nom']; ?></span>
                                 <span class="text-[10px] text-green-600 font-bold"><?php echo $p['prix']; ?> FCFA</span>
                             </div>
                         </div>
-                        <form method="POST" onsubmit="return confirm('Supprimer définitivement ce produit ?');">
-                            @csrf
-                            <input type="hidden" name="id_produit" value="<?php echo $p['id']; ?>">
-                            <button type="submit" name="supprimer_produit" class="text-red-300 hover:text-red-600 p-2 transition-colors">
-                                <i class="fas fa-trash-alt"></i>
-                            </button>
-                        </form>
+                        <div class="flex items-center gap-2">
+                            <form method="POST" action="{{ route('admin.produits.statut', $p['id']) }}">
+                                @csrf
+                                <button type="submit" class="text-[10px] font-bold uppercase px-2 py-1 rounded <?php echo $p['statut'] === 'actif' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'; ?>">
+                                    <?php echo $p['statut'] === 'actif' ? 'Désactiver' : 'Activer'; ?>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.produits.stock', $p['id']) }}">
+                                @csrf
+                                <button type="submit" class="text-[10px] font-bold uppercase px-2 py-1 rounded <?php echo $p['en_stock'] ? 'bg-blue-100 text-blue-600' : 'bg-orange-100 text-orange-600'; ?>">
+                                    <?php echo $p['en_stock'] ? 'En Stock' : 'Rupture'; ?>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.produits.index') }}" onsubmit="return confirm('Supprimer définitivement ce produit ?');">
+                                @csrf
+                                <input type="hidden" name="id_produit" value="<?php echo $p['id']; ?>">
+                                <input type="hidden" name="supprimer_produit" value="1">
+                                <button type="submit" class="text-red-300 hover:text-red-600 p-2 transition-colors">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
                     </div>
-                <?php endif; endforeach; ?>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>
+
+    <!-- Les slides ont été déplacés vers leur propre vue /admin/slides -->
     
 </body>
 </html>

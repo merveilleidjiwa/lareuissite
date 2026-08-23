@@ -13,7 +13,15 @@ class DashboardController extends Controller
 
     public function livreur()
     {
-        return view('client.dashboard.livreur');
+        $isActive = false;
+        if (session('role') === 'livreur' && session()->has('user_id')) {
+            $livreur = \Illuminate\Support\Facades\DB::table('livreurs')->where('id', session('user_id'))->first();
+            if ($livreur) {
+                $isActive = (bool) $livreur->is_active;
+            }
+        }
+        
+        return view('client.dashboard.livreur', compact('isActive'));
     }
 
     public function vendeur()

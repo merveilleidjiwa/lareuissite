@@ -179,7 +179,16 @@ function afficherProduits(produits, container) {
     produits.forEach(product => {
         let borderClass = "border-gray-100"; 
         let promoBadge = "";
-        let priceHTML = `<span class="text-2xl font-bold text-[#27ae60]">${product.prix} FCFA</span>`;
+        let facturationSuffix = "";
+        if (product.categorie !== 'Packs' && product.categorie !== 'Packs Sur Mesure' && product.categorie !== 'Packs Promo' && product.unite_mesure) {
+            let uniteText = product.unite_mesure;
+            if (uniteText === 'unite') {
+                uniteText = product.quantite_mesure > 1 ? 'unités' : 'unité';
+            }
+            facturationSuffix = `<span class="text-[10px] text-gray-500 font-bold ml-1">(${product.quantite_mesure}${uniteText.includes('unité') ? ' ' + uniteText : uniteText})</span>`;
+        }
+
+        let priceHTML = `<div class="flex items-baseline"><span class="text-2xl font-bold text-[#27ae60]">${product.prix} FCFA</span>${facturationSuffix}</div>`;
 
         if (product.en_promo == 1) {
             borderClass = "border-red-500 border-2"; 
@@ -191,14 +200,33 @@ function afficherProduits(produits, container) {
             priceHTML = `
                 <div class="flex flex-col">
                     <span class="text-xs line-through text-gray-400">${product.prix} FCFA</span>
-                    <span class="text-2xl font-bold text-red-500">${prixPromo} FCFA</span>
+                    <div class="flex items-baseline"><span class="text-2xl font-bold text-red-500">${prixPromo} FCFA</span>${facturationSuffix}</div>
                 </div>
             `;
+        }
+
+        let btnActionHTML = `
+            <button onclick="openOptionsModal(${product.id})" class="bg-[#27ae60] text-white font-bold py-3 px-6 rounded-xl hover:bg-opacity-90 transition-all shadow-md flex items-center gap-2 text-xs uppercase">
+                <i class="fas fa-cart-plus"></i> Ajouter
+            </button>`;
+
+        let stockBanner = "";
+        if (product.en_stock == 0 || product.en_stock === false) {
+            stockBanner = `
+                <div class="absolute top-5 -left-10 bg-red-600 text-white font-bold text-xs py-2 px-10 w-48 text-center -rotate-45 z-20 shadow-lg border border-red-800 uppercase tracking-widest">
+                    Rupture de stock
+                </div>
+            `;
+            btnActionHTML = `
+            <button onclick="openStockModal(${product.id})" class="bg-gray-400 text-white font-bold py-3 px-4 rounded-xl hover:bg-gray-500 transition-all shadow-md flex items-center gap-2 text-[10px] uppercase text-center w-full justify-center">
+                <i class="fas fa-bell"></i> Notifier
+            </button>`;
         }
 
         container.innerHTML += `
             <div class="group bg-white rounded-[20px] overflow-hidden flex flex-col shadow-sm hover:shadow-xl transition-all border ${borderClass} animate-fade-up relative">
                 ${promoBadge}
+                ${stockBanner}
                 <div class="h-[220px] w-full bg-gray-50 flex items-center justify-center overflow-hidden">
                     <img src="/${product.image}" class="w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-110" referrerpolicy="no-referrer">
                 </div>
@@ -209,11 +237,9 @@ function afficherProduits(produits, container) {
                     </div>
                     <h3 class="text-xl font-bold text-[#333333] uppercase mb-1 truncate">${product.nom}</h3>
                     <p class="text-gray-500 text-xs mb-6 line-clamp-2 italic">${product.description}</p>
-                    <div class="flex justify-between items-center mt-auto">
+                    <div class="flex justify-between items-center gap-2 mt-auto">
                         ${priceHTML}
-                        <button onclick="openOptionsModal(${product.id})" class="bg-[#27ae60] text-white font-bold py-3 px-6 rounded-xl hover:bg-opacity-90 transition-all shadow-md flex items-center gap-2 text-xs uppercase">
-                            <i class="fas fa-cart-plus"></i> Ajouter
-                        </button>
+                        ${btnActionHTML}
                     </div>
                 </div>
             </div>`;
@@ -226,13 +252,6 @@ function afficherProduits(produits, container) {
    ========================================================== */
 function openOptionsModal(productId) {
     console.log("Clic détecté pour le produit : " + productId);
-    // 🛡️ 1. LA BARRIÈRE DE SÉCURITÉ (Unique et propre)
-    // On vérifie si la variable existe ET si elle est à false
-    if (typeof isConnected === 'undefined' || isConnected === false) {
-        alert("🚨 Stop ! Pour commander ces délices, vous devez d'abord vous connecter.");
-        window.location.href = '/connexion';
-        return; 
-    }
 
     // 🔍 2. RECHERCHE DU PRODUIT
     currentProductForModal = produitsBase.find(p => p.id == productId);
@@ -463,6 +482,13 @@ function updateCartUI() {
    ========================================================== */
 function handleCheckout() {
     if (cart.length === 0) return;
+    
+    // Auth Check
+    if (typeof isConnected === 'undefined' || isConnected === false) {
+        alert("🚨 Stop ! Pour finaliser le paiement de ces délices, vous devez d'abord vous connecter.");
+        window.location.href = '/connexion';
+        return; 
+    }
     const total = cart.reduce((sum, item) => sum + item.custom_price, 0);
 
     const choiceHTML = `
@@ -707,6 +733,43 @@ function injecterNavigation() {
 }
 
 function closeProfile() {
-    document.getElementById('profile-drawer').classList.add('translate-x-full');
+    const drawer = document.getElementById('profile-drawer');
+    if (drawer) {
+        drawer.classList.add('translate-x-full');
+    }
     document.getElementById('profile-overlay').classList.add('hidden');
+}
+
+/* ==========================================================
+   14. MODALE DE RUPTURE DE STOCK
+   ========================================================== */
+function openStockModal(productId) {
+    const product = produitsBase.find(p => p.id == productId);
+    if (!product) return;
+
+    const modalHTML = `
+    <div id="stock-notify-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[200] flex justify-center items-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-[30px] p-8 shadow-2xl border-t-8 border-red-500 relative">
+            <button onclick="document.getElementById('stock-notify-modal').remove()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 text-2xl">&times;</button>
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner"><i class="fas fa-bell"></i></div>
+                <h3 class="text-lg font-black uppercase text-gray-800 tracking-widest">Rupture de Stock</h3>
+                <p class="text-xs text-gray-500 mt-2 font-medium">Vous souhaitez être alerté du retour de <strong class="text-[#27ae60]">${product.nom}</strong> ?</p>
+            </div>
+            
+            <form onsubmit="event.preventDefault(); alert('Votre demande a bien été enregistrée ! Nous vous contacterons dès que le produit sera disponible.'); document.getElementById('stock-notify-modal').remove();" class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Email</label>
+                    <input type="email" placeholder="votre@email.com" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-[#27ae60] focus:ring-2 focus:ring-[#27ae60]/20 text-sm">
+                </div>
+                <div class="text-center text-[10px] font-bold text-gray-400 uppercase">OU</div>
+                <div>
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Téléphone (WhatsApp)</label>
+                    <input type="tel" placeholder="+229 XX XX XX XX" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-[#27ae60] focus:ring-2 focus:ring-[#27ae60]/20 text-sm">
+                </div>
+                <button type="submit" class="w-full bg-[#27ae60] hover:bg-[#219653] text-white py-4 rounded-xl font-bold uppercase text-xs shadow-lg transition-colors mt-2">M'avertir de la disponibilité</button>
+            </form>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
 }

@@ -22,29 +22,7 @@ if (!isset($success)) $success = '';
 
     <div id="page-transition" class="page-transition-overlay"><img src="/logo-reussite.png" alt=""></div>
 
-    <header class="sticky top-0 z-50 bg-white shadow-md">
-        <div class="max-w-[1200px] mx-auto px-4 py-3 flex justify-between items-center">
-            
-            <div class="flex items-center gap-4 cursor-pointer" onclick="window.location.href='index.html'">
-                <img src="/logo-reussite.png" class="w-16 h-16 object-cover rounded-full border-2 border-[#27ae60]">
-                <div class="hidden sm:flex flex-col justify-center mt-1"><span class="text-4xl font-brand text-[#27ae60] leading-none">La Réussite</span><span class="text-[0.65rem] text-[#F9A825] uppercase tracking-[0.25em] font-black pl-1 mt-0.5">Agronomique</span></div>
-            </div>
-            
-            <nav class="hidden md:flex items-center gap-8 font-bold text-sm uppercase">
-                <a href="index.html" class="hover:text-[#27ae60] transition-colors">Accueil</a>
-                <a href="produits.html" class="hover:text-[#27ae60] transition-colors">Produits</a>
-                <a href="promos.html" class="text-red-500 hover:text-red-700 transition-colors animate-pulse-fast"><i class="fas fa-fire"></i> Promos</a>
-                <a href="apropos.html" class="hover:text-[#27ae60] transition-colors">À Propos</a>
-                <a href="{{ url('admin') }}" class="text-[#F9A825] hover:text-yellow-600 transition-colors">Admin</a>
-            </nav>
-            
-            <button onclick="toggleCart()" class="relative p-2 text-[#333333] hover:text-[#27ae60] transition-colors cursor-pointer">
-                <i class="fas fa-shopping-cart text-3xl"></i>
-                <span id="cart-count" class="absolute top-0 right-0 bg-[#F9A825] text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center shadow-md hidden transition-transform">0</span>
-            </button>
-            
-        </div>
-    </header>
+    @include('partials.header')
 
     <main class="flex-grow w-full max-w-[800px] mx-auto px-4 py-24 animate-fade-up">
         <h1 class="text-5xl font-display text-center text-[#333333] mb-4 tracking-wider">Contactez-nous</h1>
@@ -71,48 +49,7 @@ if (!isset($success)) $success = '';
         </form>
     </main>
 
-    <footer class="bg-[#333333] text-white py-12 mt-20 border-t-4 border-[#27ae60]">
-        <div class="max-w-[1200px] mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-10 text-center md:text-left">
-            <div>
-                <div class="flex items-center justify-center md:justify-start gap-3 mb-4">
-                    <img src="/logo-reussite.png" class="w-12 h-12 rounded-full border border-white/20">
-                    <div class="flex flex-col justify-center mt-1"><span class="text-2xl font-brand text-[#27ae60] leading-none">La Réussite</span><span class="text-[0.5rem] text-[#F9A825] uppercase tracking-[0.25em] font-black pl-0.5">Agronomique</span></div>
-                </div>
-                <p class="text-gray-400 text-sm leading-relaxed">
-                    Votre plateforme innovante de produits agroalimentaires frais et biologiques, directement de la ferme à votre assiette.
-                </p>
-            </div>
-
-            <div>
-                <h4 class="text-lg font-bold mb-4 uppercase tracking-wider text-[#F9A825]">Navigation</h4>
-                <ul class="text-gray-400 space-y-2 text-sm">
-                    <li><a href="index.html" class="hover:text-white transition-colors">Accueil</a></li>
-                    <li><a href="produits.html" class="hover:text-white transition-colors">Nos Produits</a></li>
-                    <li><a href="promos.html" class="hover:text-white transition-colors text-red-400">Offres Spéciales</a></li>
-                    <li><a href="apropos.html" class="hover:text-white transition-colors">À Propos de nous</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h4 class="text-lg font-bold mb-4 uppercase tracking-wider text-[#F9A825]">Contact</h4>
-                <ul class="text-gray-400 space-y-3 text-sm">
-                    <li class="flex items-center justify-center md:justify-start gap-2">
-                        <i class="fas fa-map-marker-alt text-[#27ae60]"></i> Parakou, Bénin
-                    </li>
-                    <li class="flex items-center justify-center md:justify-start gap-2">
-                        <i class="fab fa-whatsapp text-[#27ae60]"></i> +229 01 67 42 43 73
-                    </li>
-                    <li class="flex items-center justify-center md:justify-start gap-2">
-                        <i class="fas fa-certificate text-[#27ae60]"></i> Qualité certifiée ABSSA
-                    </li>
-                </ul>
-            </div>
-        </div>
-        
-        <div class="border-t border-white/10 mt-10 pt-6 text-center text-gray-500 text-xs uppercase tracking-[3px]">
-            © 2026 La Réussite Agronomic Smart. Tous droits réservés.
-        </div>
-    </footer>
+    @include('partials.footer')
 
     <div id="cart-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex justify-end hidden">
         <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col transform transition-transform duration-300">

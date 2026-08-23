@@ -26,7 +26,9 @@ $success = '';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - La Réussite</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { brand: { green: '#27ae60', light: '#f4fbf7', orange: '#F9A825', dark: '#333333' } } } } }</script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body class="bg-[#f4fbf7] min-h-screen">
 
@@ -81,9 +83,9 @@ $success = '';
 
         <main class="max-w-[1200px] mx-auto p-6 lg:p-10">
             
-            <div class="grid lg:grid-cols-2 gap-8 mb-12">
+            <div class="flex flex-col lg:flex-row gap-8 mb-12">
                 
-                <div class="bg-white p-6 rounded-[35px] shadow-lg border-t-4 border-orange-500">
+                <div class="flex-1 bg-white p-6 rounded-[35px] shadow-lg border-t-4 border-orange-500">
                     <div class="flex justify-between items-center mb-6">
                         <h2 class="font-black text-orange-600 uppercase text-xs tracking-widest"><i class="fas fa-truck-loading mr-2"></i> Commandes Live</h2>
                         <span class="bg-orange-100 text-orange-600 text-[9px] px-3 py-1 rounded-full font-bold animate-pulse">TEMPS RÉEL</span>
@@ -139,6 +141,8 @@ $success = '';
                     </div>
                 </div>
 
+                <!-- 
+                Section Produits Vendeurs masquée temporairement
                 <div class="bg-white p-6 rounded-[35px] shadow-lg border-t-4 border-blue-500">
                     <h2 class="font-black text-blue-600 uppercase text-xs tracking-widest mb-6"><i class="fas fa-user-check mr-2"></i> Produits Vendeurs</h2>
                     <div class="space-y-4 max-h-[400px] overflow-y-auto pr-2">
@@ -162,26 +166,43 @@ $success = '';
                         <?php endforeach; endif; ?>
                     </div>
                 </div>
+                -->
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <a href="{{ url('admin/produits') }}" class="group bg-white p-10 rounded-[40px] shadow-lg hover:shadow-2xl transition-all border-b-[10px] border-green-500 text-center">
-                    <div class="w-20 h-20 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 group-hover:bg-green-500 group-hover:text-white transition-all">
-                        <i class="fas fa-boxes text-3xl"></i>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <a href="{{ url('admin/produits') }}" class="group bg-white p-6 rounded-[30px] shadow-lg hover:shadow-2xl transition-all border-b-[8px] border-green-500 text-center">
+                    <div class="w-14 h-14 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-green-500 group-hover:text-white transition-all">
+                        <i class="fas fa-boxes text-2xl"></i>
                     </div>
-                    <h3 class="font-black text-gray-800 uppercase text-sm tracking-widest">Ajouter Produits</h3>
+                    <h3 class="font-black text-gray-800 uppercase text-[10px] tracking-widest">Produits</h3>
                 </a>
-                <a href="{{ url('admin/promos') }}" class="group bg-white p-10 rounded-[40px] shadow-lg hover:shadow-2xl transition-all border-b-[10px] border-red-500 text-center">
-                    <div class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 group-hover:bg-red-500 group-hover:text-white transition-all">
-                        <i class="fas fa-fire text-3xl"></i>
+                
+                <a href="{{ url('admin/slides') }}" class="group bg-white p-6 rounded-[30px] shadow-lg hover:shadow-2xl transition-all border-b-[8px] border-indigo-500 text-center">
+                    <div class="w-14 h-14 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-indigo-500 group-hover:text-white transition-all">
+                        <i class="fas fa-images text-2xl"></i>
                     </div>
-                    <h3 class="font-black text-gray-800 uppercase text-sm tracking-widest">Lancer Promo</h3>
+                    <h3 class="font-black text-gray-800 uppercase text-[10px] tracking-widest">Gérer Slides</h3>
                 </a>
-                <a href="{{ url('admin/stats') }}" class="group bg-white p-10 rounded-[40px] shadow-lg hover:shadow-2xl transition-all border-b-[10px] border-blue-500 text-center">
-                    <div class="w-20 h-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 group-hover:bg-blue-500 group-hover:text-white transition-all">
-                        <i class="fas fa-chart-pie text-3xl"></i>
+
+                <a href="{{ url('admin/livreurs') }}" class="group bg-white p-6 rounded-[30px] shadow-lg hover:shadow-2xl transition-all border-b-[8px] border-orange-500 text-center">
+                    <div class="w-14 h-14 bg-orange-50 text-orange-500 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-orange-500 group-hover:text-white transition-all">
+                        <i class="fas fa-motorcycle text-2xl"></i>
                     </div>
-                    <h3 class="font-black text-gray-800 uppercase text-sm tracking-widest">Statistiques</h3>
+                    <h3 class="font-black text-gray-800 uppercase text-[10px] tracking-widest">Livreurs</h3>
+                </a>
+
+                <a href="{{ url('admin/promos') }}" class="group bg-white p-6 rounded-[30px] shadow-lg hover:shadow-2xl transition-all border-b-[8px] border-red-500 text-center">
+                    <div class="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-red-500 group-hover:text-white transition-all">
+                        <i class="fas fa-fire text-2xl"></i>
+                    </div>
+                    <h3 class="font-black text-gray-800 uppercase text-[10px] tracking-widest">Promos</h3>
+                </a>
+
+                <a href="{{ url('admin/stats') }}" class="group bg-white p-6 rounded-[30px] shadow-lg hover:shadow-2xl transition-all border-b-[8px] border-blue-500 text-center">
+                    <div class="w-14 h-14 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-blue-500 group-hover:text-white transition-all">
+                        <i class="fas fa-chart-pie text-2xl"></i>
+                    </div>
+                    <h3 class="font-black text-gray-800 uppercase text-[10px] tracking-widest">Stats</h3>
                 </a>
             </div>
 

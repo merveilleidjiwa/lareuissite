@@ -8,7 +8,8 @@ class ProduitController extends Controller
 {
     public function index()
     {
-        return view('client.produits.index');
+        $categories = \App\Models\Category::all();
+        return view('client.produits.index', compact('categories'));
     }
 
     public function promos()

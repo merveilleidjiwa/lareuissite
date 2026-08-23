@@ -8,7 +8,9 @@ class ClientController extends Controller
 {
     public function index()
     {
-        return view('index');
+        $slides = \Illuminate\Support\Facades\DB::table('slides')->where('statut', 'actif')->get();
+        $categories = \App\Models\Category::all();
+        return view('index', compact('slides', 'categories'));
     }
 
     public function apropos()

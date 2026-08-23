@@ -320,9 +320,16 @@ if (!isset($success)) $success = '';
         <p class="subtitle">Connectez-vous pour retrouver vos paniers bio.</p>
       </div>
 
-      <?php if(!empty($erreur)): ?>
+      @csrf
+      <?php if(session('success')): ?>
+          <div style="background:#ECFDF5; color:#065F46; padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:10px; border:1px solid #34D399; font-weight: bold;">
+              <?php echo session('success'); ?>
+          </div>
+      <?php endif; ?>
+
+      <?php if(session('erreur') || !empty($erreur)): ?>
           <div style="background:#FEF2F2; color:#B91C1C; padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:10px; border:1px solid #FCA5A5;">
-              <?php echo htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8'); ?>
+              <?php echo htmlspecialchars(session('erreur') ?? $erreur, ENT_QUOTES, 'UTF-8'); ?>
           </div>
       <?php endif; ?>
 
