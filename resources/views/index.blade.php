@@ -8,28 +8,27 @@
             <div id="hero-carousel" class="absolute inset-0 w-full h-full z-0"></div>
             
             <!-- Flèches de navigation Carrousel -->
-            <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/50 text-white w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-md transition-all">
+            <button onclick="prevSlide()" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/50 text-white w-12 h-12 rounded-full hidden sm:flex items-center justify-center backdrop-blur-md transition-all">
                 <i class="fas fa-chevron-left text-xl"></i>
             </button>
-            <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/50 text-white w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-md transition-all">
+            <button onclick="nextSlide()" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 bg-white/20 hover:bg-white/50 text-white w-12 h-12 rounded-full hidden sm:flex items-center justify-center backdrop-blur-md transition-all">
                 <i class="fas fa-chevron-right text-xl"></i>
             </button>
 
-            <div class="relative z-10 text-center px-4 animate-fade-up bg-black/40 p-10 rounded-3xl backdrop-blur-sm border border-white/10">
-                <h1 class="text-5xl md:text-7xl font-display text-white mb-6 tracking-wider shadow-black drop-shadow-2xl uppercase font-black">De la ferme à l'assiette</h1>
-                <p class="text-xl text-white mb-10 max-w-2xl mx-auto font-medium drop-shadow-md">Produits locaux ultra-frais, viandes préparées sur mesure et livraison rapide à Parakou.</p>
+            <div class="relative z-10 text-center px-4 animate-fade-up bg-black/40 mx-3 p-5 sm:p-10 rounded-3xl backdrop-blur-sm border border-white/10">
+                <h1 class="text-3xl sm:text-5xl md:text-7xl font-display text-white mb-6 tracking-wider shadow-black drop-shadow-2xl uppercase font-black">De la ferme à l'assiette</h1>
+                <p class="text-base sm:text-xl text-white mb-6 sm:mb-10 max-w-2xl mx-auto font-medium drop-shadow-md">Produits locaux ultra-frais, viandes préparées sur mesure et livraison rapide à Parakou.</p>
                 <a href="{{ url('produits') }}" class="bg-[#F9A825] text-[#333333] font-bold py-4 px-10 rounded-full text-lg uppercase tracking-wider hover:bg-white hover:text-[#27ae60] transition-all shadow-xl transform hover:scale-105 inline-block">Voir le Catalogue</a>
             </div>
         </section>
 
-        <!-- Barre Accès Rapide Livreur -->
-        <div class="w-full bg-[#27ae60] py-3 px-6 shadow-md relative z-30 flex justify-between items-center text-white text-xs font-bold uppercase tracking-widest">
-            <a href="{{ route('postuler_livreur') }}" class="flex items-center gap-2 hover:text-white/80 transition-colors">
-                <i class="fas fa-motorcycle"></i> Devenir Livreur
-            </a>
-            <a href="{{ route('livreur.login') }}" class="flex items-center gap-2 hover:text-white/80 transition-colors">
-                Espace Livreur <i class="fas fa-sign-in-alt"></i>
-            </a>
+        <!-- Accès livreur -->
+        <div class="w-full bg-[#27ae60] pt-5 pb-10 px-4 shadow-md text-white text-center">
+            <p class="font-black uppercase tracking-wider text-sm mb-3"><i class="fas fa-motorcycle mr-2"></i>Livrez avec La Réussite</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3 max-w-xl mx-auto">
+                <a href="{{ route('postuler_livreur') }}" class="flex-1 bg-[#F9A825] text-[#333333] font-black uppercase text-sm py-4 rounded-full shadow-lg">Devenir livreur</a>
+                <a href="{{ route('livreur.login') }}" class="flex-1 bg-white text-[#27ae60] font-black uppercase text-sm py-4 rounded-full shadow-lg">Espace livreur <i class="fas fa-sign-in-alt ml-1"></i></a>
+            </div>
         </div>
 
         <section class="bg-white border-b border-gray-200 shadow-sm py-6 relative z-20 -mt-6 mx-4 md:mx-auto max-w-[1000px] rounded-2xl">

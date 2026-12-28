@@ -10,12 +10,12 @@
 
 @push('scripts')
 <script>
-    // Liste actualisée toutes les 5 s : nouvelle commande = son d'alerte, changement de statut = bulle.
+    // Liste actualisée toutes les 5 s : nouvelle commande = notification, changement de statut = bulle.
     (function () {
         const zone = document.getElementById('commandes-zone');
         const etat = () => { const m = {}; zone.querySelectorAll('tbody[data-id]').forEach(e => m[e.dataset.id] = e.dataset.status); return m; };
         let connus = etat();
-        if (window.inviterAuSon) window.inviterAuSon();
+        if (window.proposerNotifications) window.proposerNotifications();
 
         setInterval(async () => {
             // pas de remplacement pendant que l'admin choisit un livreur

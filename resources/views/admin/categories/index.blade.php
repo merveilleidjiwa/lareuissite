@@ -11,7 +11,7 @@
         </div>
         <a href="{{ route('admin.categories.create') }}" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold uppercase px-5 py-3 rounded-xl"><i class="fas fa-plus mr-2"></i>Ajouter une catégorie</a>
     </div>
-    <table class="w-full text-sm">
+    <div class="overflow-x-auto"><table class="w-full text-sm">
         <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-400">
             <tr><th class="px-6 py-3 text-left">Nom</th><th class="px-4 py-3 text-left">Produits</th><th class="px-6 py-3 text-right">Actions</th></tr>
         </thead>
@@ -40,6 +40,6 @@
                 </tr>
             @endforeach
         </tbody>
-    </table>
+    </table></div>
 </div>
 @endsection

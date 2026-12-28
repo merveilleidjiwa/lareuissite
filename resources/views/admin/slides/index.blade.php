@@ -8,7 +8,7 @@
         <div><h2 class="font-bold text-gray-800">Bannières de la page d'accueil</h2><p class="text-xs text-gray-400">{{ $slides->count() }} slide(s)</p></div>
         <a href="{{ route('admin.slides.create') }}" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold uppercase px-5 py-3 rounded-xl"><i class="fas fa-plus mr-2"></i>Ajouter un slide</a>
     </div>
-    <table class="w-full text-sm">
+    <div class="overflow-x-auto"><table class="w-full text-sm">
         <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-400">
             <tr><th class="px-6 py-3 text-left">Aperçu</th><th class="px-4 py-3 text-left">Statut</th><th class="px-6 py-3 text-right">Actions</th></tr>
         </thead>
@@ -31,6 +31,6 @@
                 <tr><td colspan="3" class="px-6 py-14 text-center text-gray-400 italic">Aucun slide. <a class="text-green-600 font-bold not-italic" href="{{ route('admin.slides.create') }}">Ajouter le premier</a></td></tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
 </div>
 @endsection

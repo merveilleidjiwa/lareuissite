@@ -30,12 +30,13 @@ COPY . /var/www/html
 # Installer les dépendances PHP via Composer
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Adapter le fichier .env copié pour Render
+# Fichier .env de production. Les variables définies sur Render passent avant ces valeurs.
 RUN cp .env.example .env \
-    && php artisan key:generate \
-    && sed -i 's/SESSION_DRIVER=database/SESSION_DRIVER=file/' .env \
-    && touch database/database.sqlite \
-    && php artisan migrate --force
+    && sed -i 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/' .env \
+    && sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/; s#^DB_DATABASE=.*#DB_DATABASE=/var/www/html/database/database.sqlite#' .env \
+    && sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=file/; s/^CACHE_STORE=.*/CACHE_STORE=file/' .env \
+    && php artisan key:generate --force \
+    && touch database/database.sqlite
 
 # Ajuster les permissions pour Laravel et les dossiers d'upload
 RUN mkdir -p /var/www/html/public/uploads \
@@ -51,4 +52,5 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-av
 EXPOSE 80
 
 # Commande de démarrage
-CMD ["apache2-foreground"]
+# Migrations au démarrage : la base n'est pas joignable pendant la construction de l'image.
+CMD ["sh", "-c", "php artisan migrate --force && chown -R www-data:www-data storage database && exec apache2-foreground"]

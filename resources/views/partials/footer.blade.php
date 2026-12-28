@@ -20,6 +20,9 @@
                 <li><a href="{{ url('produits') }}" class="hover:text-white transition-colors">Nos Produits</a></li>
                 <li><a href="{{ url('promos') }}" class="text-red-400 hover:text-red-300 transition-colors">Offres Spéciales</a></li>
                 <li><a href="{{ url('apropos') }}" class="hover:text-white transition-colors">À Propos de nous</a></li>
+                <li><a href="{{ url('contact') }}" class="hover:text-white transition-colors">Contact</a></li>
+                <li><a href="{{ route('postuler_livreur') }}" class="hover:text-white transition-colors">Devenir livreur</a></li>
+                <li><a href="{{ route('livreur.login') }}" class="hover:text-white transition-colors">Espace livreur</a></li>
             </ul>
         </div>
 

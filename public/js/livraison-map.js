@@ -60,9 +60,7 @@
             demarrerGps();
             return;
         }
-        barre(err && err.code === 1
-            ? 'Localisation refusée : autorisez-la dans votre navigateur. La course continue avec les boutons.'
-            : 'Signal GPS indisponible. La course continue avec les boutons ; la boutique peut vous appeler.', 'erreur');
+        barre('Position introuvable. Vérifiez que la localisation est activée et autorisée pour ce site. La course continue avec les boutons.', 'erreur');
     }
 
     function demarrerGps() {

@@ -11,8 +11,8 @@
 
 @forelse($missions as $m)
     <div class="bg-gray-800 p-6 rounded-[30px] border-l-4 border-[#27ae60] shadow-2xl" data-id="{{ $m->id }}" data-status="{{ $m->status }}">
-        <div class="flex justify-between items-start mb-4 gap-4">
-            <div>
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-4 gap-4">
+            <div class="min-w-0 break-words">
                 <p class="text-[10px] text-gray-500 uppercase font-bold">Course #{{ $m->id }}</p>
                 <h2 class="text-lg font-black uppercase text-white">{{ $m->shipping_address }}</h2>
                 @if($m->latitude && $m->longitude)
@@ -20,7 +20,7 @@
                 @endif
                 <p class="text-xs text-gray-400 mt-1"><i class="fas fa-phone mr-1"></i> {{ $m->user?->prenom }} — <a href="tel:{{ $m->user?->telephone }}" class="underline">{{ $m->user?->telephone }}</a></p>
             </div>
-            <div class="text-right shrink-0">
+            <div class="sm:text-right sm:max-w-[45%] bg-black/20 sm:bg-transparent rounded-2xl p-3 sm:p-0">
                 <p class="text-[10px] text-gray-400 italic">À encaisser auprès du client</p>
                 @if($m->mode_paiement === 'livraison')
                     <p class="text-xl font-black text-[#27ae60]">{{ number_format($m->total_amount, 0, '.', ' ') }} F</p>

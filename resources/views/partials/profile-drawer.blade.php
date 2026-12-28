@@ -33,7 +33,8 @@
                     </div>
                 </div>
 
-                <a href="{{ route('profil') }}" class="block w-full mt-6 text-center bg-[#f4fbf7] text-[#27ae60] py-4 rounded-2xl font-bold uppercase text-[10px] hover:bg-[#27ae60] hover:text-white transition-all"><i class="fas fa-receipt mr-2"></i> Mes commandes</a>
+                <a href="{{ route('profil') }}" class="block w-full mt-6 text-center bg-[#f4fbf7] text-[#27ae60] py-4 rounded-2xl font-bold uppercase text-[10px] hover:bg-[#27ae60] hover:text-white transition-all"><i class="fas fa-user-circle mr-2"></i> Mon profil</a>
+                <a href="{{ route('profil') }}#commandes" class="block w-full text-center bg-[#f4fbf7] text-[#27ae60] py-4 rounded-2xl font-bold uppercase text-[10px] hover:bg-[#27ae60] hover:text-white transition-all"><i class="fas fa-receipt mr-2"></i> Mes commandes</a>
                 <form method="POST" action="{{ route('logout') }}" class="w-full mt-10">
                     @csrf
                     <button type="submit" class="w-full bg-red-50 text-red-500 py-4 rounded-2xl font-bold uppercase text-[10px] hover:bg-red-500 hover:text-white transition-all text-center">

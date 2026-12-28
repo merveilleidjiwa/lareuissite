@@ -20,7 +20,7 @@
 
     <div class="bg-white p-8 rounded-[30px] shadow-lg">
         <h2 class="text-2xl font-bold mb-6 uppercase">Historique des commandes</h2>
-        <table class="w-full text-left">
+        <div class="overflow-x-auto"><table class="w-full text-left">
             <thead>
                 <tr class="text-gray-400 text-xs uppercase border-b">
                     <th class="pb-4">Date</th>
@@ -41,6 +41,6 @@
                 <tr><td colspan="4" class="py-10 text-center text-gray-400 italic">Aucune commande enregistrée pour l'instant.</td></tr>
                 @endforelse
             </tbody>
-        </table>
+        </table></div>
     </div>
 @endsection

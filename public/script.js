@@ -138,10 +138,10 @@ function changerCategorie(categorie) {
     categorieActuelle = categorie;
     const boutons = document.querySelectorAll('.cat-btn');
     boutons.forEach(btn => {
-        if(btn.innerText.includes(categorie) || (categorie === 'Tout' && btn.innerText === 'Tout')) {
-            btn.className = "cat-btn active bg-[#27ae60] text-white px-5 py-2 rounded-full font-bold text-sm shadow-md transition-all";
+        if (btn.textContent.trim() === categorie) {
+            btn.className = "cat-btn shrink-0 whitespace-nowrap active bg-[#27ae60] text-white px-5 py-2 rounded-full font-bold text-sm shadow-md transition-all";
         } else {
-            btn.className = "cat-btn bg-white text-gray-600 border border-gray-200 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition-all";
+            btn.className = "cat-btn shrink-0 whitespace-nowrap bg-white text-gray-600 border border-gray-200 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition-all";
         }
     });
     appliquerFiltres();
@@ -570,9 +570,7 @@ async function handleCheckout() {
     if (typeof toast === 'function') toast('Localisation en cours…', 'info');
     positionCourante = await positionClient();
     if (!positionCourante) {
-        const cause = erreurPosition === 'refusee'
-            ? "La localisation est bloquée pour ce site.\nPour l'autoriser : cliquez sur le cadenas à gauche de l'adresse du site → Localisation → Autoriser, puis recommencez."
-            : "Votre appareil n'a pas pu fournir sa position (signal ou service de localisation indisponible).";
+        const cause = "Nous n'avons pas pu obtenir votre position.\nVérifiez que la localisation est activée sur votre appareil et autorisée pour ce site, puis réessayez.";
         if (!confirm(cause + "\n\nOK : continuer sans position — livraison au forfait de 500 F, le livreur vous appellera.\nAnnuler : revenir au panier.")) return;
     }
 
@@ -781,7 +779,8 @@ function injecterNavigation() {
         { nom: 'Accueil', url: '/' },
         { nom: 'Produits', url: '/produits' },
         { nom: 'Promos', url: '/promos', special: 'text-red-500 animate-pulse' },
-        { nom: 'À Propos', url: '/apropos' }
+        { nom: 'À Propos', url: '/apropos' },
+        { nom: 'Contact', url: '/contact' }
     ];
 
     // 3. Construire le HTML des onglets
@@ -795,11 +794,11 @@ function injecterNavigation() {
         } else {
             classes = estCourant ? 'text-[#27ae60] border-b-2 border-[#27ae60]' : 'text-gray-600 hover:text-[#27ae60]';
         }
-        htmlContent += `<a href="${lien.url}" class="pb-1 transition-all font-bold ${classes}">${lien.nom}</a>`;
+        htmlContent += `<a href="${lien.url}" class="whitespace-nowrap pb-1 transition-all font-bold ${classes}">${lien.nom}</a>`;
     });
 
     // 4. Ajouter le SÉPARATEUR pour éloigner la zone de connexion
-    htmlContent += `<div class="h-6 w-[1px] bg-gray-200 mx-6 hidden md:block"></div>`;
+    htmlContent += `<div class="h-6 w-[1px] bg-gray-200 mx-1 xl:mx-6 hidden md:block"></div>`;
 
     // 5. Zone de connexion (en utilisant la variable isConnected qu'on a créée)
     const roleActif = (typeof userRole !== 'undefined') ? userRole : '';
@@ -830,7 +829,7 @@ function injecterNavigation() {
     }
 
     navContainer.innerHTML = htmlContent;
-    navContainer.className = "hidden md:flex items-center gap-8 font-bold text-sm uppercase";
+    navContainer.className = "hidden lg:flex items-center gap-4 xl:gap-8 font-bold text-sm uppercase";
 }
 
 

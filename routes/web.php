@@ -55,6 +55,8 @@ Route::get('/get_user_info', [ClientController::class, 'userInfo'])->name('user.
 // Espace client (middleware 'client' : connexion obligatoire, JSON 401 pour les appels AJAX)
 Route::middleware('client')->group(function () {
     Route::get('/profil', [ClientController::class, 'profil'])->name('profil');
+    Route::put('/profil', [ClientController::class, 'majProfil'])->name('profil.update');
+    Route::put('/profil/mot-de-passe', [ClientController::class, 'majMotDePasse'])->name('profil.password');
     Route::get('/profil/commandes', [ClientController::class, 'commandesPartial'])->name('profil.commandes');
 
     Route::post('/commande/estimation', [CommandeController::class, 'estimation'])->name('commande.estimation');

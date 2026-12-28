@@ -75,13 +75,13 @@
 <script src="/vendor/leaflet/leaflet.js"></script>
 <script src="/js/livraison-map.js"></script>
 <script>
-    // Rafraîchissement automatique des missions + son à chaque nouvelle course
+    // Rafraîchissement automatique des missions + notification à chaque nouvelle course
     (function () {
         const zone = document.getElementById('missions-zone');
         let connus = null;
         const ids = () => Array.from(zone.querySelectorAll('[data-id]')).map(e => e.dataset.id + ':' + e.dataset.status);
         connus = ids();
-        if (window.inviterAuSon) window.inviterAuSon();
+        if (window.proposerNotifications) window.proposerNotifications();
         if (window.initCartesMissions) window.initCartesMissions();
         async function rafraichir() {
             // on ne remplace rien pendant que le livreur saisit le code

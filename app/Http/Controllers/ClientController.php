@@ -125,6 +125,59 @@ class ClientController extends Controller
         return view('client.dashboard.profil', compact('user', 'commandes'));
     }
 
+    public function majProfil(Request $request)
+    {
+        $user = User::findOrFail(Acces::id('client'));
+
+        $data = $request->validate([
+            'prenom' => 'required|string|max:255',
+            'nom' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
+            'telephone' => 'required|string|max:30',
+        ], [
+            'required' => 'Le champ :attribute est obligatoire.',
+            'email' => 'Adresse email invalide.',
+            'email.unique' => 'Cette adresse email est déjà utilisée.',
+            'max' => 'Le champ :attribute est trop long.',
+        ], ['prenom' => 'prénom', 'telephone' => 'téléphone']);
+
+        $emailChange = mb_strtolower($data['email']) !== mb_strtolower($user->email);
+        if ($emailChange && !Hash::check((string) $request->current_password, $user->password)) {
+            return back()->withInput($request->except('current_password'))
+                ->withErrors(['current_password' => 'Pour changer votre adresse email, saisissez votre mot de passe actuel correct.']);
+        }
+
+        $user->update($data);
+        Acces::connecter('client', $user->id, $user->prenom);
+
+        return back()->with('success', 'Vos informations ont été mises à jour.');
+    }
+
+    public function majMotDePasse(Request $request)
+    {
+        $user = User::findOrFail(Acces::id('client'));
+
+        $request->validate([
+            'ancien_mot_de_passe' => 'required',
+            'password' => 'required|string|min:6|confirmed',
+        ], [
+            'ancien_mot_de_passe.required' => 'Saisissez votre mot de passe actuel.',
+            'password.required' => 'Saisissez le nouveau mot de passe.',
+            'password.min' => 'Le nouveau mot de passe doit contenir au moins 6 caractères.',
+            'password.confirmed' => 'Les deux nouveaux mots de passe ne sont pas identiques.',
+        ]);
+
+        if (!Hash::check($request->ancien_mot_de_passe, $user->password)) {
+            return back()->withErrors(['ancien_mot_de_passe' => 'Mot de passe actuel incorrect.']);
+        }
+
+        $user->password = $request->password; // haché par le modèle
+        $user->save();
+        $request->session()->regenerate();
+
+        return back()->with('success', 'Votre mot de passe a été modifié.');
+    }
+
     /** Fragment HTML rechargé automatiquement sur la page profil. */
     public function commandesPartial()
     {

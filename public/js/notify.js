@@ -1,35 +1,22 @@
-/* Notifications de La Réussite : bulle à l'écran + son (généré, aucun fichier audio). */
+/* Notifications de La Réussite : bulle à l'écran + notification de l'appareil (avec son son habituel). */
 (function () {
-    let ctx = null;
+    const possible = window.isSecureContext && 'Notification' in window && 'serviceWorker' in navigator;
+    if (possible) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
-    function debloquer() {
-        try {
-            ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-            if (ctx.state === 'suspended') ctx.resume();
-            const invite = document.getElementById('invite-son');
-            if (invite && ctx.state === 'running') invite.remove();
-        } catch (e) {}
+    function coupees() { try { return localStorage.getItem('notif') === 'off'; } catch (e) { return false; } }
+    function regler(active) { try { localStorage.setItem('notif', active ? 'on' : 'off'); } catch (e) {} }
+
+    function afficherSysteme(message, type) {
+        if (!possible || Notification.permission !== 'granted' || coupees()) return;
+        navigator.serviceWorker.ready.then(reg => reg.showNotification('La Réussite', {
+            body: message,
+            icon: '/logo-reussite.png',
+            tag: 'reussite-' + Date.now(),
+            vibrate: type === 'urgent' ? [300, 150, 300, 150, 300] : [200],
+            requireInteraction: type === 'urgent',
+            data: { url: location.href }
+        })).catch(() => {});
     }
-    // Les navigateurs n'autorisent le son qu'après un premier clic ou une touche sur la page.
-    ['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, debloquer, { passive: true }));
-
-    window.bip = function (type) {
-        try { if (localStorage.getItem('son_alertes') === 'off') return; } catch (e) {}
-        debloquer();
-        if (!ctx || ctx.state !== 'running') return;
-        const notes = type === 'urgent' ? [880, 1175, 880, 1175, 880] : [660, 880];
-        let t = ctx.currentTime;
-        notes.forEach(freq => {
-            const o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = 'sine'; o.frequency.value = freq;
-            o.connect(g); g.connect(ctx.destination);
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime(0.4, t + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-            o.start(t); o.stop(t + 0.25);
-            t += 0.27;
-        });
-    };
 
     window.toast = function (message, type) {
         let zone = document.getElementById('zone-toasts');
@@ -48,19 +35,62 @@
     };
 
     window.notifier = function (message, options) {
-        const o = Object.assign({ son: true, type: 'info' }, options || {});
-        window.toast(message, o.type);
-        if (o.son) window.bip(o.type);
+        const type = (options && options.type) || 'info';
+        window.toast(message, type);
+        afficherSysteme(message, type);
     };
 
-    /** À appeler sur les pages « temps réel » : propose d'activer le son tant qu'il est bloqué. */
-    window.inviterAuSon = function () {
-        if (ctx && ctx.state === 'running') return;
-        if (document.getElementById('invite-son')) return;
-        const b = document.createElement('div');
-        b.id = 'invite-son';
-        b.textContent = '🔇 Cliquez n\'importe où sur la page pour activer le son des alertes';
-        b.style.cssText = 'position:fixed;bottom:16px;left:16px;z-index:9999;background:#333;color:#fff;padding:10px 14px;border-radius:999px;font:600 12px system-ui,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.3)';
-        document.body.appendChild(b);
+    /**
+     * Avec un élément (pages profil) : un interrupteur.
+     * Sans argument : petite question en bas de page, seulement si la personne n'a encore rien répondu.
+     */
+    window.proposerNotifications = function (conteneur) {
+        if (conteneur) return interrupteur(conteneur);
+        if (!possible || Notification.permission !== 'default' || coupees()) return;
+        try { if (sessionStorage.getItem('notif_plus_tard')) return; } catch (e) {}
+
+        const boite = document.createElement('div');
+        boite.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;max-width:360px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#333;color:#fff;padding:10px 14px;border-radius:999px;font:600 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+        boite.innerHTML = '<span style="flex:1">🔔 Activer les alertes ?</span>'
+            + '<button type="button" style="background:#27ae60;border-radius:999px;padding:7px 14px;font-weight:700">Activer</button>'
+            + '<button type="button" aria-label="Plus tard" style="padding:4px 6px">✕</button>';
+        const [oui, non] = boite.querySelectorAll('button');
+        oui.onclick = () => { regler(true); Notification.requestPermission().then(() => boite.remove()); };
+        non.onclick = () => { try { sessionStorage.setItem('notif_plus_tard', '1'); } catch (e) {} boite.remove(); };
+        document.body.appendChild(boite);
     };
+
+    function interrupteur(zone) {
+        if (!document.getElementById('style-bascule')) {
+            const st = document.createElement('style');
+            st.id = 'style-bascule';
+            st.textContent = '.bascule{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:26px;border-radius:99px;background:#9ca3af;position:relative;cursor:pointer;transition:background .2s}'
+                + '.bascule::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}'
+                + '.bascule:checked{background:#27ae60}.bascule:checked::after{left:23px}.bascule:disabled{opacity:.5;cursor:not-allowed}';
+            document.head.appendChild(st);
+        }
+        zone.innerHTML = '<label style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:14px;cursor:pointer">'
+            + '<span><i class="fas fa-bell" style="margin-right:8px"></i>Notifications</span>'
+            + '<input type="checkbox" role="switch" class="bascule"></label>'
+            + '<p style="font-size:12px;opacity:.7;margin-top:6px"></p>';
+        const caseNotif = zone.querySelector('input'), aide = zone.querySelector('p');
+
+        function dessiner() {
+            const etat = possible ? Notification.permission : 'impossible';
+            caseNotif.checked = etat === 'granted' && !coupees();
+            caseNotif.disabled = etat === 'denied' || etat === 'impossible';
+            aide.textContent = etat === 'denied' ? 'Bloquées : icône à gauche de l\'adresse → Notifications → Autoriser.'
+                : (etat === 'impossible' ? 'Indisponibles sur ce navigateur.' : '');
+        }
+        caseNotif.addEventListener('change', async () => {
+            regler(caseNotif.checked);
+            if (caseNotif.checked) {
+                if (Notification.permission === 'default') await Notification.requestPermission();
+                window.notifier('Notifications activées.', { type: 'ok' });
+            }
+            dessiner();
+        });
+        document.addEventListener('visibilitychange', dessiner);
+        dessiner();
+    }
 })();

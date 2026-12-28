@@ -1,5 +1,5 @@
 @php use App\Support\StatutCommande as S; @endphp
-<table class="w-full text-left text-sm">
+<div class="overflow-x-auto"><table class="w-full text-left text-sm">
     <thead>
         <tr class="text-gray-400 text-xs uppercase border-b">
             <th class="pb-3 pr-3">N°</th>
@@ -84,4 +84,4 @@
     @empty
         <tbody><tr><td colspan="8" class="py-10 text-center text-gray-400 italic">Aucune commande pour l'instant.</td></tr></tbody>
     @endforelse
-</table>
+</table></div>

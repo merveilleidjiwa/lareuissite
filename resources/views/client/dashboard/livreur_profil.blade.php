@@ -52,7 +52,7 @@
         @if($livreur->isActif())
             <section class="bg-gray-800 rounded-[26px] p-6">
                 <h3 class="text-xs font-bold uppercase text-gray-400 mb-3"><i class="fas fa-power-off mr-1"></i> Disponibilité</h3>
-                <form method="POST" action="{{ route('livreur.disponibilite') }}" class="flex items-center justify-between gap-4">
+                <form method="POST" action="{{ route('livreur.disponibilite') }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     @csrf
                     <input type="hidden" name="disponible" value="{{ $livreur->disponible ? 0 : 1 }}">
                     <p class="text-sm {{ $livreur->disponible ? 'text-green-300' : 'text-gray-300' }}">
@@ -69,7 +69,14 @@
         {{-- Informations --}}
         <section class="bg-gray-800 rounded-[26px] p-6">
             <h3 class="text-xs font-bold uppercase text-gray-400 mb-4"><i class="fas fa-id-card mr-1"></i> Mes informations</h3>
-            <form method="POST" action="{{ route('livreur.profil.update') }}" autocomplete="off" class="space-y-4">
+            <dl class="grid sm:grid-cols-2 gap-4 text-sm mb-4">
+                <div><dt class="text-[10px] font-bold text-gray-500 uppercase">Nom</dt><dd class="font-semibold">{{ $livreur->name }}</dd></div>
+                <div><dt class="text-[10px] font-bold text-gray-500 uppercase">Téléphone</dt><dd class="font-semibold">{{ $livreur->phone }}</dd></div>
+                <div><dt class="text-[10px] font-bold text-gray-500 uppercase">Email</dt><dd class="font-semibold break-all">{{ $livreur->email }}</dd></div>
+            </dl>
+            <details {{ $errors->hasAny(['phone', 'email', 'current_password']) ? 'open' : '' }}>
+            <summary class="cursor-pointer inline-block bg-[#27ae60] hover:bg-green-600 px-5 py-3 rounded-xl font-black uppercase text-xs"><i class="fas fa-pen mr-2"></i>Modifier mes informations</summary>
+            <form method="POST" action="{{ route('livreur.profil.update') }}" autocomplete="off" class="space-y-4 mt-4">
                 @csrf
                 @method('PUT')
                 <div>
@@ -93,12 +100,13 @@
                 </div>
                 <button type="submit" class="w-full bg-[#27ae60] hover:bg-green-600 py-3 rounded-xl font-black uppercase text-xs tracking-widest">Enregistrer</button>
             </form>
+            </details>
         </section>
 
         {{-- Mot de passe --}}
-        <section class="bg-gray-800 rounded-[26px] p-6">
-            <h3 class="text-xs font-bold uppercase text-gray-400 mb-4"><i class="fas fa-key mr-1"></i> Changer mon mot de passe</h3>
-            <form method="POST" action="{{ route('livreur.profil.password') }}" class="space-y-4">
+        <details class="bg-gray-800 rounded-[26px] p-6" {{ $errors->hasAny(['ancien_mot_de_passe', 'password']) ? 'open' : '' }}>
+            <summary class="cursor-pointer text-xs font-bold uppercase text-gray-400"><i class="fas fa-key mr-1"></i> Changer mon mot de passe</summary>
+            <form method="POST" action="{{ route('livreur.profil.password') }}" class="space-y-4 mt-4">
                 @csrf
                 @method('PUT')
                 <input type="password" name="ancien_mot_de_passe" required placeholder="Mot de passe actuel" autocomplete="current-password" class="w-full p-3 rounded-xl bg-gray-900 border border-gray-700 text-white text-sm">
@@ -108,15 +116,12 @@
                 </div>
                 <button type="submit" class="w-full bg-gray-700 hover:bg-gray-600 py-3 rounded-xl font-black uppercase text-xs tracking-widest">Modifier le mot de passe</button>
             </form>
-        </section>
+        </details>
 
         {{-- Préférences et documents --}}
         <section class="bg-gray-800 rounded-[26px] p-6 space-y-4">
             <h3 class="text-xs font-bold uppercase text-gray-400"><i class="fas fa-sliders-h mr-1"></i> Préférences et documents</h3>
-            <label class="flex items-center justify-between gap-4 cursor-pointer">
-                <span class="text-sm">Son des alertes de nouvelles courses<span class="block text-[11px] text-gray-500">Enregistré sur cet appareil.</span></span>
-                <input type="checkbox" id="pref-son" class="w-6 h-6 accent-green-500">
-            </label>
+            <div id="zone-notif"></div>
             <div class="border-t border-gray-700 pt-4 text-sm space-y-1">
                 @if($livreur->identite_verifiee_at)
                     <p><i class="fas fa-shield-alt text-green-400 mr-2"></i> Identité vérifiée le {{ $livreur->identite_verifiee_at->format('d/m/Y') }}</p>
@@ -158,12 +163,7 @@
 
     <script src="/js/notify.js"></script>
     <script>
-        const prefSon = document.getElementById('pref-son');
-        prefSon.checked = localStorage.getItem('son_alertes') !== 'off';
-        prefSon.addEventListener('change', () => {
-            localStorage.setItem('son_alertes', prefSon.checked ? 'on' : 'off');
-            if (prefSon.checked && window.bip) window.bip('info');
-        });
+        proposerNotifications(document.getElementById('zone-notif'));
     </script>
 </body>
 </html>

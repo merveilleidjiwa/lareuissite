@@ -21,10 +21,6 @@
                     <a href="{{ url('/') }}" class="text-sm font-bold text-brand-orange hover:underline">
                         <i class="fas fa-arrow-left"></i> Retour au site
                     </a>
-                    <form method="POST" action="{{ route('admin.logout') }}">
-                        @csrf
-                        <button type="submit" class="text-sm font-bold text-red-500 hover:underline"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
-                    </form>
                 </div>
             </div>
 

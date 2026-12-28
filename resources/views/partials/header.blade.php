@@ -13,14 +13,15 @@
 
         <div class="flex items-center gap-4 cursor-pointer" onclick="window.location.href='{{ url('/') }}'">
             <img src="{{ asset('logo-reussite.png') }}" class="w-16 h-16 object-cover rounded-full border-2 border-[#27ae60]">
-            <div class="hidden sm:flex flex-col justify-center mt-1"><span class="text-4xl font-brand text-[#27ae60] leading-none">La Réussite</span><span class="text-[0.65rem] text-[#F9A825] uppercase tracking-[0.25em] font-black pl-1 mt-0.5">Agronomique</span></div>
+            <div class="hidden sm:flex flex-col justify-center mt-1"><span class="text-3xl xl:text-4xl whitespace-nowrap font-brand text-[#27ae60] leading-none">La Réussite</span><span class="text-[0.65rem] text-[#F9A825] uppercase tracking-[0.25em] font-black pl-1 mt-0.5">Agronomique</span></div>
         </div>
 
-        <nav class="hidden md:flex items-center gap-8 font-bold text-sm uppercase">
+        <nav class="hidden lg:flex items-center gap-4 xl:gap-8 font-bold text-sm uppercase">
             <a href="{{ url('/') }}" class="text-[#27ae60]">Accueil</a>
             <a href="{{ url('produits') }}" class="hover:text-[#27ae60] transition-colors">Produits</a>
             <a href="{{ url('promos') }}" class="text-red-500 hover:text-red-700 transition-colors animate-pulse"><i class="fas fa-fire"></i> Promos</a>
             <a href="{{ url('apropos') }}" class="hover:text-[#27ae60] transition-colors">À Propos</a>
+            <a href="{{ url('contact') }}" class="hover:text-[#27ae60] transition-colors">Contact</a>
 
             @if($roleVisible)
                 <div class="relative group flex items-center gap-2 cursor-pointer bg-gray-50 px-3 py-1 rounded-full border border-gray-100">
@@ -51,10 +52,36 @@
             @endif
         </nav>
 
+        <div class="flex items-center gap-2">
         <button onclick="toggleCart()" class="relative p-2 text-[#333333] hover:text-[#27ae60] transition-colors cursor-pointer">
             <i class="fas fa-shopping-cart text-3xl"></i>
             <span id="cart-count" class="absolute top-0 right-0 bg-[#F9A825] text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center shadow-md hidden">0</span>
         </button>
+
+        {{-- Menu téléphone et tablette --}}
+        <details class="lg:hidden">
+            <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer p-2" aria-label="Menu"><i class="fas fa-bars text-3xl"></i></summary>
+            <div class="absolute left-0 right-0 top-full bg-white shadow-xl px-6 pb-4 font-bold text-sm uppercase max-h-[75vh] overflow-y-auto">
+                <a href="{{ url('/') }}" class="block py-3 border-b border-gray-100">Accueil</a>
+                <a href="{{ url('produits') }}" class="block py-3 border-b border-gray-100">Produits</a>
+                <a href="{{ url('promos') }}" class="block py-3 border-b border-gray-100 text-red-500">Promos</a>
+                <a href="{{ url('apropos') }}" class="block py-3 border-b border-gray-100">À Propos</a>
+                <a href="{{ url('contact') }}" class="block py-3 border-b border-gray-100">Contact</a>
+                <a href="{{ route('postuler_livreur') }}" class="block py-3 border-b border-gray-100">Devenir livreur</a>
+                <a href="{{ route('livreur.login') }}" class="block py-3 border-b border-gray-100">Espace livreur</a>
+                @if($roleVisible === 'client')
+                    <a href="{{ route('profil') }}" class="block py-3 text-[#27ae60]"><i class="fas fa-user-circle mr-2"></i>Mon profil</a>
+                @elseif($roleVisible === 'livreur')
+                    <a href="{{ route('livreur') }}" class="block py-3 text-[#27ae60]">Espace Livreur</a>
+                @elseif($roleVisible === 'admin')
+                    <a href="{{ route('admin.dashboard') }}" class="block py-3 text-[#27ae60]">Espace Admin</a>
+                @else
+                    <a href="{{ url('inscription') }}" class="block py-3 border-b border-gray-100">S'inscrire</a>
+                    <a href="{{ url('connexion') }}" class="block mt-3 text-center bg-[#27ae60] text-white py-3 rounded-full">Connexion</a>
+                @endif
+            </div>
+        </details>
+        </div>
 
     </div>
 </header>
