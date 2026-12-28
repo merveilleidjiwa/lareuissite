@@ -14,7 +14,9 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('phone')->nullable();
             $table->string('password');
-            $table->boolean('is_active')->default(true);
+            $table->enum('statut', ['en_attente', 'actif', 'refuse', 'suspendu'])->default('en_attente');
+            $table->string('photo_id')->nullable();
+            $table->string('photo_selfie')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

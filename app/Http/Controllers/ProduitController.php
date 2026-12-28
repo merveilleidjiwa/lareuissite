@@ -2,18 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Categorie;
+use App\Models\Produit;
 
 class ProduitController extends Controller
 {
     public function index()
     {
-        $categories = \App\Models\Category::all();
-        return view('client.produits.index', compact('categories'));
+        $categories = Categorie::all();
+        $produits = Produit::where('statut', 'actif')->get();
+
+        return view('client.produits.index', compact('categories', 'produits'));
     }
 
     public function promos()
     {
-        return view('client.promos.index');
+        $produits = Produit::where('statut', 'actif')->where('en_promo', true)->get();
+
+        return view('client.promos.index', compact('produits'));
     }
 }

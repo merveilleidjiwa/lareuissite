@@ -15,32 +15,22 @@ const BOUTIQUE_LON = 2.6303;
 /* ==========================================================
    2. MOTEUR DE CALCUL (GPS & LIVRAISON)
    ========================================================== */
-async function calculerLivraison() {
+let erreurPosition = null;
+
+function positionClient() {
     return new Promise((resolve) => {
-        navigator.geolocation.getCurrentPosition(async (position) => {
-            const clientLat = position.coords.latitude;
-            const clientLon = position.coords.longitude;
-
-            const R = 6371; // Rayon de la terre en km
-            const dLat = (clientLat - BOUTIQUE_LAT) * Math.PI / 180;
-            const dLon = (clientLon - BOUTIQUE_LON) * Math.PI / 180;
-            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                      Math.cos(BOUTIQUE_LAT * Math.PI / 180) * Math.cos(clientLat * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-            const distance = R * c; 
-
-            try {
-                const res = await fetch('tarif_livraison.json');
-                const config = await res.json();
-                const frais = Math.round(distance * config.prix_km);
-                resolve({ distance: distance.toFixed(1), frais: frais });
-            } catch(e) {
-                resolve({ distance: distance.toFixed(1), frais: Math.round(distance * 100) });
-            }
-        }, () => {
-            alert("Veuillez autoriser la localisation pour calculer les frais de livraison.");
-            resolve({ distance: 0, frais: 500 });
-        });
+        erreurPosition = null;
+        if (!navigator.geolocation) { erreurPosition = 'absent'; resolve(null); return; }
+        const reussite = (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+        // 1) position précise (GPS du téléphone) ; 2) à défaut, position approximative par le réseau
+        // (ordinateurs sans puce GPS)
+        navigator.geolocation.getCurrentPosition(reussite, (e1) => {
+            if (e1 && e1.code === 1) { erreurPosition = 'refusee'; resolve(null); return; }
+            navigator.geolocation.getCurrentPosition(reussite, (e2) => {
+                erreurPosition = (e2 && e2.code === 1) ? 'refusee' : 'indisponible';
+                resolve(null);
+            }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
     });
 }
 
@@ -110,7 +100,11 @@ async function chargerProduits() {
         if (!response.ok) throw new Error("Fichier produits.json introuvable");
         const data = await response.json();
 
-        produitsBase = data.filter(p => p.valide === true || p.valide === undefined);
+        produitsBase = data.filter(p => p.valide === true || p.valide === undefined).map(p => ({
+            ...p,
+            // même règle que le serveur : promotion = en_promo + pourcentage_promo
+            promo: (p.en_promo == 1 && Number(p.pourcentage_promo) > 0) ? { pourcentage: Number(p.pourcentage_promo), nom: p.nom_promo } : null
+        }));
 
         if (allContainer) appliquerFiltres();
         if (homeContainer) afficherProduits(produitsBase.slice(0, 6), homeContainer);
@@ -188,7 +182,7 @@ function afficherProduits(produits, container) {
             facturationSuffix = `<span class="text-[10px] text-gray-500 font-bold ml-1">(${product.quantite_mesure}${uniteText.includes('unité') ? ' ' + uniteText : uniteText})</span>`;
         }
 
-        let priceHTML = `<div class="flex items-baseline"><span class="text-2xl font-bold text-[#27ae60]">${product.prix} FCFA</span>${facturationSuffix}</div>`;
+        let priceHTML = `<div class="flex items-baseline flex-wrap"><span class="text-xl whitespace-nowrap font-bold text-[#27ae60]">${product.prix} FCFA</span>${facturationSuffix}</div>`;
 
         if (product.en_promo == 1) {
             borderClass = "border-red-500 border-2"; 
@@ -200,13 +194,13 @@ function afficherProduits(produits, container) {
             priceHTML = `
                 <div class="flex flex-col">
                     <span class="text-xs line-through text-gray-400">${product.prix} FCFA</span>
-                    <div class="flex items-baseline"><span class="text-2xl font-bold text-red-500">${prixPromo} FCFA</span>${facturationSuffix}</div>
+                    <div class="flex items-baseline"><span class="text-xl whitespace-nowrap font-bold text-red-500">${prixPromo} FCFA</span>${facturationSuffix}</div>
                 </div>
             `;
         }
 
         let btnActionHTML = `
-            <button onclick="openOptionsModal(${product.id})" class="bg-[#27ae60] text-white font-bold py-3 px-6 rounded-xl hover:bg-opacity-90 transition-all shadow-md flex items-center gap-2 text-xs uppercase">
+            <button onclick="openOptionsModal(${product.id})" class="shrink-0 whitespace-nowrap bg-[#27ae60] text-white font-bold py-3 px-5 rounded-xl hover:bg-opacity-90 transition-all shadow-md flex items-center gap-2 text-xs uppercase">
                 <i class="fas fa-cart-plus"></i> Ajouter
             </button>`;
 
@@ -224,11 +218,11 @@ function afficherProduits(produits, container) {
         }
 
         container.innerHTML += `
-            <div class="group bg-white rounded-[20px] overflow-hidden flex flex-col shadow-sm hover:shadow-xl transition-all border ${borderClass} animate-fade-up relative">
+            <div class="group bg-white rounded-[20px] overflow-hidden flex flex-col shadow-sm hover:shadow-xl transition-all border ${borderClass} animate-fade-up relative w-full h-full">
                 ${promoBadge}
                 ${stockBanner}
                 <div class="h-[220px] w-full bg-gray-50 flex items-center justify-center overflow-hidden">
-                    <img src="/${product.image}" class="w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-110" referrerpolicy="no-referrer">
+                    <img src="${product.image ? '/storage/' + product.image : '/logo-reussite.png'}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-110" referrerpolicy="no-referrer">
                 </div>
                 <div class="p-5 flex flex-col flex-grow">
                     <div class="flex items-center gap-2 mb-2">
@@ -236,8 +230,8 @@ function afficherProduits(produits, container) {
                         <span class="text-[10px] font-bold uppercase text-[#27ae60] tracking-widest">${product.categorie}</span>
                     </div>
                     <h3 class="text-xl font-bold text-[#333333] uppercase mb-1 truncate">${product.nom}</h3>
-                    <p class="text-gray-500 text-xs mb-6 line-clamp-2 italic">${product.description}</p>
-                    <div class="flex justify-between items-center gap-2 mt-auto">
+                    <p class="text-gray-500 text-xs mb-6 line-clamp-2 italic min-h-[2rem]">${product.description}</p>
+                    <div class="flex flex-wrap justify-between items-end gap-3 mt-auto">
                         ${priceHTML}
                         ${btnActionHTML}
                     </div>
@@ -354,25 +348,29 @@ function closeOptionsModal() { document.getElementById('options-modal').classLis
    ========================================================== */
 function confirmAddToCart() {
     if (prixCalculeModal <= 0) { alert("Veuillez sélectionner une quantité valide."); return; }
-    let detailsText = ""; let quantiteLogique = 1;
+    let detailsText = ""; let quantiteLogique = 1; let optionsPanier = null;
 
     if (currentProductForModal.categorie === 'Viandes et Poissons' && currentProductForModal.sous_categorie === 'viande') {
         if (document.querySelector('input[name="etat"]:checked').value === 'vivant') {
             const m = parseInt(document.getElementById('opt_males').value) || 0; 
             const f = parseInt(document.getElementById('opt_femelles').value) || 0;
             detailsText = `Vivant (${m} Mâle(s), ${f} Femelle(s))`; quantiteLogique = m + f;
+            optionsPanier = { type: 'viande_vivant', males: m, femelles: f };
         } else {
             const kg = parseFloat(document.getElementById('opt_poids').value) || 0; 
             const dec = document.getElementById('opt_decoupe').value || 'Entier';
             detailsText = `Abattu (${kg} kg) - Découpe: ${dec}`; quantiteLogique = 1; 
+            optionsPanier = { type: 'viande_abattu', kg: kg, decoupe: dec };
         }
     } else if (currentProductForModal.categorie === 'Viandes et Poissons' && currentProductForModal.sous_categorie === 'poisson') {
         const kg = parseFloat(document.getElementById('opt_poids').value) || 0; 
         const dec = document.getElementById('opt_decoupe').value || 'Entier';
         detailsText = `${kg} kg - Découpe: ${dec}`; quantiteLogique = 1;
+        optionsPanier = { type: 'poisson', kg: kg, decoupe: dec };
     } else {
         quantiteLogique = parseInt(document.getElementById('opt_qty').value) || 1; 
         detailsText = `Quantité: x${quantiteLogique}`;
+        optionsPanier = { type: 'standard', qty: quantiteLogique };
     }
 
     cart.push({ 
@@ -380,7 +378,8 @@ function confirmAddToCart() {
         product: currentProductForModal, 
         quantity: quantiteLogique, 
         custom_price: prixCalculeModal, 
-        details: detailsText 
+        details: detailsText,
+        options: optionsPanier
     });
     
     localStorage.setItem('cart', JSON.stringify(cart));
@@ -400,43 +399,74 @@ function closeCart() { document.getElementById('cart-modal').classList.add('hidd
 /* ==========================================================
    9. INTERFACE DU PANIER ET SUIVI DE COMMANDE
    ========================================================== */
+function infoCommandeActive() {
+    try { return JSON.parse(localStorage.getItem('commande_active_info')) || null; } catch (e) { return null; }
+}
+
 function renderPanier() {
     const container = document.getElementById('cart-items');
     const badge = document.getElementById('cart-count');
     const checkoutArea = document.getElementById('checkout-area');
     const idEnCours = localStorage.getItem('commande_active_id');
-    const statutActuel = localStorage.getItem('commande_active_statut');
-
+    const statutActuel = localStorage.getItem('commande_active_statut') || 'En attente';
+    const info = infoCommandeActive();
 
     if (idEnCours && cart.length === 0) {
-        if(badge) {
+        if (badge) {
             badge.innerHTML = '<i class="fas fa-bell animate-swing text-[10px]"></i>';
             badge.style.backgroundColor = "#F9A825";
             badge.classList.remove('hidden');
         }
-        if(checkoutArea) checkoutArea.classList.add('hidden');
+        if (checkoutArea) checkoutArea.classList.add('hidden');
 
-        if (statutActuel === "Livré") {
+        const termine = (statutActuel === 'Livré' || statutActuel === 'Annulée');
+        if (statutActuel === 'Livré') {
             container.innerHTML = `
                 <div class="p-8 text-center space-y-4 animate-fade-up">
                     <div class="text-6xl mb-4">✅</div>
-                    <h2 class="font-black text-[#27ae60] uppercase text-sm tracking-widest">Commande Reçue !</h2>
+                    <h2 class="font-black text-[#27ae60] uppercase text-sm tracking-widest">Commande reçue !</h2>
                     <p class="text-[11px] text-gray-500 italic">Merci pour votre confiance.</p>
                     <button onclick="reinitialiserTout()" class="w-full bg-[#333] text-white py-4 rounded-xl font-bold uppercase text-[10px] mt-4 shadow-lg">Nouvelle commande</button>
                 </div>`;
+        } else if (statutActuel === 'Annulée') {
+            container.innerHTML = `
+                <div class="p-8 text-center space-y-4 animate-fade-up">
+                    <div class="text-6xl mb-4">🚫</div>
+                    <h2 class="font-black text-red-500 uppercase text-sm tracking-widest">Commande annulée</h2>
+                    <button onclick="reinitialiserTout()" class="w-full bg-[#333] text-white py-4 rounded-xl font-bold uppercase text-[10px] mt-4 shadow-lg">Nouvelle commande</button>
+                </div>`;
         } else {
+            const label = (info && info.label) ? info.label : 'Commande reçue — en attente de prise en charge';
+            const enRoute = statutActuel === 'En cours de livraison';
+            const code = (info && info.code)
+                ? `<div class="bg-green-50 border border-green-200 rounded-2xl p-4">
+                       <p class="text-[10px] font-bold text-gray-500 uppercase mb-1">Code à donner au livreur à la réception</p>
+                       <p class="text-3xl font-black tracking-[0.3em] text-[#27ae60]">${info.code}</p>
+                   </div>` : '';
+            const annuler = (info && info.annulable)
+                ? `<button onclick="annulerCommandeActive(${info.id})" class="text-red-500 text-[11px] font-bold uppercase underline">Annuler ma commande</button>` : '';
             container.innerHTML = `
                 <div class="p-8 text-center space-y-6">
-                    <div class="text-5xl text-[#27ae60] animate-bounce"><i class="fas fa-motorcycle"></i></div>
+                    <div class="text-5xl text-[#27ae60] ${enRoute ? 'animate-bounce' : ''}"><i class="fas ${enRoute ? 'fa-motorcycle' : 'fa-box-open'}"></i></div>
                     <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-[30px] p-6">
-                        <p class="text-[10px] font-bold text-gray-400 uppercase mb-2">Statut de livraison</p>
-                        <p class="text-xl font-black text-[#27ae60] uppercase animate-pulse">${statutActuel || 'En attente'}</p>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase mb-2">Suivi de votre commande</p>
+                        <p class="text-base font-black text-[#27ae60] uppercase ${termine ? '' : 'animate-pulse'}">${label}</p>
                     </div>
+                    ${code}
+                    ${annuler}
                 </div>`;
         }
     } else {
         updateCartUI();
     }
+}
+
+async function annulerCommandeActive(id) {
+    if (!confirm('Annuler cette commande ?')) return;
+    const res = await appelJson('/commandes/' + id + '/annuler', {});
+    if (res.ok) { if (typeof toast === 'function') toast(res.data.message || 'Commande annulée.', 'ok'); }
+    else { alert((res.data && res.data.message) || "Annulation impossible."); }
+    suivreCommande();
 }
 
 function updateCartUI() {
@@ -464,7 +494,7 @@ function updateCartUI() {
             total += item.custom_price;
             container.innerHTML += `
                 <div class="flex gap-4 border-b border-gray-100 pb-4 mb-4 relative">
-                    <img src="/${item.product.image}" class="w-16 h-16 rounded-xl object-cover">
+                    <img src="${item.product.image ? '/storage/' + item.product.image : '/logo-reussite.png'}" class="w-16 h-16 rounded-xl object-cover">
                     <div class="pr-8">
                         <h4 class="font-bold text-sm">${item.product.nom}</h4>
                         <p class="text-[10px] text-[#27ae60] font-bold uppercase">${item.details}</p>
@@ -480,130 +510,211 @@ function updateCartUI() {
 /* ==========================================================
    10. PAIEMENT ET FINALISATION
    ========================================================== */
-function handleCheckout() {
-    if (cart.length === 0) return;
-    
-    // Auth Check
-    if (typeof isConnected === 'undefined' || isConnected === false) {
-        alert("🚨 Stop ! Pour finaliser le paiement de ces délices, vous devez d'abord vous connecter.");
-        window.location.href = '/connexion';
-        return; 
-    }
-    const total = cart.reduce((sum, item) => sum + item.custom_price, 0);
-
-    const choiceHTML = `
-    <div id="payment-choice-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex justify-center items-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-[30px] p-8 text-center shadow-2xl border-t-8 border-[#27ae60]">
-            <h3 class="text-xl font-black uppercase mb-6 text-[#333]">Finaliser</h3>
-            <button onclick="processKkiapay(${total})" class="w-full bg-[#27ae60] text-white py-4 rounded-xl mb-3 font-bold uppercase text-xs shadow-lg">Payer via Mobile Money</button>
-            <button onclick="document.getElementById('payment-choice-modal').remove(); finaliserLaCommande('À LA LIVRAISON')" class="w-full bg-gray-100 text-gray-800 py-4 rounded-xl font-bold uppercase text-xs">Payer à la livraison</button>
-            <button onclick="document.getElementById('payment-choice-modal').remove()" class="mt-4 text-xs text-gray-400 font-bold uppercase tracking-widest">Retour</button>
-        </div>
-    </div>`;
-    document.body.insertAdjacentHTML('beforeend', choiceHTML);
+async function verifierSessionClient() {
+    try {
+        const r = await fetch('/get_user_info', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+        const u = await r.json();
+        return !u.error;
+    } catch (e) { return false; }
 }
 
-function processKkiapay(amount) {
-    const modal = document.getElementById('payment-choice-modal');
-    if(modal) modal.remove();
-    
-    // 1. On ouvre le widget normalement
+let positionCourante = null;
+let estimationCourante = null;
+let contexteKkiapay = null;
+let ecouteursKkiapay = false;
+
+function lignesPanier() {
+    return cart.map(i => ({ product_id: i.product.id, options: i.options }));
+}
+
+function lireXsrf() {
+    return decodeURIComponent(((document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN=')) || '').split('=').slice(1).join('=')) || '');
+}
+
+async function appelJson(url, corps) {
+    try {
+        const r = await fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-XSRF-TOKEN': lireXsrf() },
+            body: JSON.stringify(corps)
+        });
+        let data = {};
+        try { data = await r.json(); } catch (e) {}
+        return { ok: r.ok, status: r.status, data: data };
+    } catch (e) {
+        return { ok: false, status: 0, data: {} };
+    }
+}
+
+function messageErreur(res) {
+    const d = res.data || {};
+    return d.message || (d.errors ? Object.values(d.errors).flat().join(' ') : (res.status ? 'erreur ' + res.status : 'serveur injoignable'));
+}
+
+async function handleCheckout() {
+    if (cart.length === 0) return;
+    if (typeof isConnected === 'undefined' || isConnected === false) { window.location.href = '/connexion'; return; }
+    if (!(await verifierSessionClient())) {
+        alert("Pour commander, connectez-vous avec un compte CLIENT (votre session a expiré, ou vous n'êtes connecté qu'en tant que livreur ou administrateur).");
+        window.location.href = '/connexion';
+        return;
+    }
+    if (cart.some(i => !i.options)) {
+        cart = []; localStorage.setItem('cart', '[]'); updateCartUI();
+        alert("Votre panier datait d'une ancienne version du site : il a été vidé. Merci de le recomposer.");
+        return;
+    }
+
+    // 1. Position, demandée UNE fois et AVANT le paiement
+    if (typeof toast === 'function') toast('Localisation en cours…', 'info');
+    positionCourante = await positionClient();
+    if (!positionCourante) {
+        const cause = erreurPosition === 'refusee'
+            ? "La localisation est bloquée pour ce site.\nPour l'autoriser : cliquez sur le cadenas à gauche de l'adresse du site → Localisation → Autoriser, puis recommencez."
+            : "Votre appareil n'a pas pu fournir sa position (signal ou service de localisation indisponible).";
+        if (!confirm(cause + "\n\nOK : continuer sans position — livraison au forfait de 500 F, le livreur vous appellera.\nAnnuler : revenir au panier.")) return;
+    }
+
+    // 2. Montants exacts calculés par le serveur
+    const res = await appelJson('/commande/estimation', {
+        lignes: lignesPanier(),
+        latitude: positionCourante ? positionCourante.lat : null,
+        longitude: positionCourante ? positionCourante.lon : null
+    });
+    if (!res.ok) { alert(messageErreur(res)); return; }
+    estimationCourante = res.data;
+    const e = estimationCourante;
+    const libelleLivraison = e.position ? `Livraison (${e.distance} km)` : 'Livraison (forfait, position non partagée)';
+
+    const ancien = document.getElementById('payment-choice-modal');
+    if (ancien) ancien.remove();
+    document.body.insertAdjacentHTML('beforeend', `
+        <div id="payment-choice-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex justify-center items-center p-4">
+            <div class="bg-white w-full max-w-sm rounded-[30px] p-8 shadow-2xl relative">
+                <button onclick="fermerChoixPaiement()" class="absolute top-4 right-5 text-gray-400 hover:text-red-500 text-2xl">&times;</button>
+                <h3 class="text-lg font-black uppercase text-center mb-4 text-[#333]">Finaliser la commande</h3>
+                <div class="text-sm bg-gray-50 rounded-2xl p-4 mb-4 space-y-2">
+                    <div class="flex justify-between"><span>Articles</span><b>${e.sous_total} F</b></div>
+                    <div class="flex justify-between"><span>${libelleLivraison}</span><b>${e.frais} F</b></div>
+                    <div class="flex justify-between border-t pt-2 mt-2 text-base"><span class="font-bold">Total</span><b class="text-[#27ae60]">${e.total} F</b></div>
+                </div>
+                <div class="text-[12px] bg-green-50 border border-green-200 rounded-2xl p-4 mb-5 space-y-1 text-left">
+                    <p><i class="fas fa-mobile-alt text-green-600 mr-1"></i> <b>Maintenant, en ligne :</b> ${e.a_payer_en_ligne} F (les articles)</p>
+                    <p><i class="fas fa-motorcycle text-green-600 mr-1"></i> <b>Au livreur, en espèces :</b> ${e.livraison_en_especes} F (sa livraison)</p>
+                </div>
+                <button onclick="lancerPaiementMobileMoney()" class="w-full bg-[#27ae60] text-white py-4 rounded-xl font-bold uppercase text-xs mb-3 shadow-lg"><i class="fas fa-mobile-alt mr-2"></i> Payer les articles (${e.a_payer_en_ligne} F)</button>
+                ${(typeof paiementLivraison !== 'undefined' && paiementLivraison && e.paiement_livraison_possible)
+                    ? `<button onclick="finaliserLaCommande('livraison')" class="w-full bg-[#333] text-white py-4 rounded-xl font-bold uppercase text-xs shadow-lg"><i class="fas fa-hand-holding-usd mr-2"></i> Tout payer à la livraison</button>` : ''}
+            </div>
+        </div>`);
+}
+
+function fermerChoixPaiement() {
+    const m = document.getElementById('payment-choice-modal');
+    if (m) m.remove();
+}
+
+function lancerPaiementMobileMoney() {
+    const e = estimationCourante;
+    if (!e) return;
+    fermerChoixPaiement();
+    contexteKkiapay = { envoye: false };
+
+    if (!ecouteursKkiapay) {
+        // Seul le signal « success » de Kkiapay compte : fermer la fenêtre ne vaut PAS paiement.
+        addKkiapayListener('success', (response) => {
+            const widget = document.querySelector('iframe[src*="kkiapay"]');
+            if (widget) widget.remove();
+            if (contexteKkiapay && !contexteKkiapay.envoye) {
+                contexteKkiapay.envoye = true;
+                finaliserLaCommande('mobile_money', response.transactionId);
+            }
+        });
+        addKkiapayListener('failed', () => {
+            if (typeof toast === 'function') toast("Paiement échoué : aucune commande n'a été enregistrée.", 'urgent');
+        });
+        ecouteursKkiapay = true;
+    }
+    if (!window.KKIAPAY_CONFIG || !window.KKIAPAY_CONFIG.publicKey) {
+        console.error("Configuration publique Kkiapay absente.");
+        alert("Configuration du paiement indisponible. Contactez l'administrateur.");
+        return;
+    }
+
+
     openKkiapayWidget({
-        amount: amount,
+        amount: e.a_payer_en_ligne,
         position: "center",
         data: "Commande La Réussite",
-        key: "5f3f148021db11f1b0a7d307afe1a8d2", 
-        sandbox: true
+        key: window.KKIAPAY_CONFIG.publicKey,
+        sandbox: window.KKIAPAY_CONFIG.sandbox
+    });
+}
+
+async function finaliserLaCommande(mode, transactionId) {
+    const e = estimationCourante;
+    if (!e) { alert("La session de commande a expiré, merci de recommencer."); return; }
+    fermerChoixPaiement();
+
+    const commandeID = Date.now().toString();
+    const payeEnLigne = (mode === 'mobile_money');
+
+    const res = await appelJson('/sauvegarder_commande', {
+        reference: commandeID,
+        lignes: lignesPanier(),
+        latitude: positionCourante ? positionCourante.lat : null,
+        longitude: positionCourante ? positionCourante.lon : null,
+        mode: mode,
+        transaction_id: payeEnLigne ? (transactionId || null) : null,
+        total_attendu: e.total
     });
 
-    // 2. LA SENTINELLE : On vérifie l'état du widget toutes les secondes
-    const checkWidget = setInterval(() => {
-        const widget = document.querySelector('iframe[src*="kkiapay"]');
-        
-        // Si le widget n'est plus là (fermé par l'utilisateur ou par le succès)
-        if (!widget) {
-            clearInterval(checkWidget);
-            console.log("Widget fermé, passage à la suite...");
-            onKkiapaySuccess({ status: "check_server" });
+    const enregistree = res.ok;
+    if (!enregistree) {
+        if (payeEnLigne) {
+            alert("Votre paiement est bien passé mais la commande n'a PAS été enregistrée sur le site (" + messageErreur(res) + "). Envoyez le message WhatsApp qui va s'ouvrir, avec la référence #" + commandeID + ", pour que la boutique traite votre commande.");
+        } else {
+            alert("Votre commande n'a pas pu être enregistrée (" + messageErreur(res) + "). Rien n'a été envoyé ni payé.");
+            return;
         }
-    }, 1000);
+    }
 
-    // On garde quand même l'écouteur au cas où il se réveille
-    addKkiapayListener('success', (response) => {
-        clearInterval(checkWidget);
-        const widget = document.querySelector('iframe[src*="kkiapay"]');
-        if(widget) widget.remove();
-        onKkiapaySuccess(response);
-    });
-}
+    const rep = res.data || {};
+    const totalFinal = rep.total || e.total;
 
+    if (enregistree) {
+        localStorage.setItem('commande_active_id', commandeID);
+        localStorage.setItem('commande_active_statut', 'En attente');
+        localStorage.removeItem('commande_active_info');
+    }
 
-
-
-
-function onKkiapaySuccess(response) {
-    console.log("Paiement réussi via Kkiapay !", response);
-    // On appelle notre fonction habituelle en précisant que c'est déjà payé
-    finaliserLaCommande("PAYÉ (MOBILE MONEY)", true); // true = ouvrir WhatsApp via modal (évite blocage popup)
-}
-
-async function finaliserLaCommande(methode, ouvrirWhatsAppViaModal) {
-    const livraison = await calculerLivraison(); 
-    
-    const totalProduits = cart.reduce((sum, item) => sum + item.custom_price, 0);
-    const totalFinal = totalProduits + livraison.frais;
-    const commandeID = Date.now().toString(); 
-
-    const statutComplet = (methode === 'PAYÉ (MOBILE MONEY)') ? 'PAYÉ - En attente' : 'En attente';
-
-    // 1. Envoi à la base de données MySQL
-    const formData = new FormData();
-    formData.append('id', commandeID);
-    formData.append('quartier', 'GPS (' + livraison.distance + ' km)');
-    formData.append('total', totalFinal);
-    formData.append('details', JSON.stringify(cart));
-    formData.append('statut', statutComplet);
-    formData.append('frais_livraison', livraison.frais);
-
-    await fetch('/sauvegarder_commande', { method: 'POST', body: formData });
-
-    // 2. Enregistrement LOCAL pour le suivi client automatique
-    localStorage.setItem('commande_active_id', commandeID);
-    localStorage.setItem('commande_active_statut', statutComplet);
-    localStorage.setItem('commande_distance', livraison.distance);
-    localStorage.setItem('commande_frais', livraison.frais);
-
-    // 3. Préparation du message WhatsApp
-    let entete = (methode === 'PAYÉ (MOBILE MONEY)') ? `✅ *COMMANDE PAYÉE (KKIAPAY)*` : `🧾 *BON DE COMMANDE*`;
+    let entete = payeEnLigne ? `✅ *COMMANDE PAYÉE (KKIAPAY)*` : `🧾 *BON DE COMMANDE*`;
     let message = `${entete}\n`;
-    message += `🆔 Commande : #${commandeID}\n`;
-    message += `🛒 Articles : ${totalProduits} F\n`;
-    message += `🛵 Livraison (${livraison.distance} km) : ${livraison.frais} F\n`;
+    message += `🆔 Commande : #${rep.id || commandeID}\n`;
+    message += `🛒 Articles : ${e.sous_total} F\n`;
+    message += `🛵 Livraison (${e.position ? e.distance + ' km' : 'forfait, sans position'}) : ${e.frais} F — à remettre en espèces au livreur\n`;
     message += `💰 *TOTAL : ${totalFinal} FCFA*\n\n`;
-    message += `📍 Type : ${methode}`;
+    message += payeEnLigne ? `📍 Articles payés par Mobile Money (${e.a_payer_en_ligne} F)${rep.a_verifier ? ' (⚠️ paiement à vérifier)' : ''}` : `📍 Articles + livraison à payer en espèces à la livraison`;
 
-    // 4. Nettoyage du panier
     cart = [];
     localStorage.removeItem('cart');
 
-    // 5. OUVERTURE WHATSAPP
     const whatsappUrl = `https://wa.me/2290167424373?text=${encodeURIComponent(message)}`;
-    if (ouvrirWhatsAppViaModal) {
-        // Après paiement en ligne : le navigateur bloque souvent window.open dans un callback.
-        // On affiche un bouton que l'utilisateur clique = action directe = pas de blocage.
-        const modalHTML = `
+    if (payeEnLigne) {
+        // Après paiement en ligne : un bouton cliqué par l'utilisateur évite le blocage des fenêtres.
+        document.body.insertAdjacentHTML('beforeend', `
         <div id="whatsapp-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[110] flex justify-center items-center p-4">
             <div class="bg-white w-full max-w-sm rounded-[30px] p-8 text-center shadow-2xl border-t-8 border-[#25D366]">
                 <div class="text-6xl mb-4">✅</div>
                 <h3 class="text-xl font-black uppercase mb-2 text-[#333]">Paiement réussi !</h3>
                 <p class="text-sm text-gray-600 mb-6">Cliquez pour confirmer votre commande via WhatsApp</p>
-                <a href="${whatsappUrl}" target="_blank" onclick="document.getElementById('whatsapp-modal').remove(); setTimeout(()=>location.reload(), 300);" class="block w-full bg-[#25D366] text-white py-4 rounded-xl font-bold uppercase text-sm shadow-lg hover:bg-[#20bd5a] transition-colors">
+                <a href="${whatsappUrl}" target="_blank" onclick="document.getElementById('whatsapp-modal').remove(); setTimeout(()=>location.reload(), 300);" class="block w-full bg-[#25D366] text-white py-4 rounded-xl font-bold uppercase text-sm shadow-lg">
                     <i class="fab fa-whatsapp mr-2"></i> Ouvrir WhatsApp
                 </a>
                 <button onclick="document.getElementById('whatsapp-modal').remove(); location.reload();" class="mt-4 text-xs text-gray-400 font-bold uppercase">Fermer</button>
             </div>
-        </div>`;
-        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        </div>`);
     } else {
         window.open(whatsappUrl, '_blank');
         setTimeout(() => { location.reload(); }, 500);
@@ -630,20 +741,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if(typeof activerMenuMobile === 'function') activerMenuMobile();
 });
 
-setInterval(async () => {
-    const id = localStorage.getItem('commande_active_id');
-    if (!id) return;
+async function suivreCommande() {
+    if (typeof userRole === 'undefined' || userRole !== 'client') return;
+    const ref = localStorage.getItem('commande_active_id');
+    if (!ref) return;
     try {
-        // ✅ On interroge un nouveau fichier PHP que nous allons créer
-        const res = await fetch(`check_statut?id=${id}`);
-        const nouveauStatut = await res.text();
-        
-        if (nouveauStatut && nouveauStatut !== localStorage.getItem('commande_active_statut')) {
-            localStorage.setItem('commande_active_statut', nouveauStatut);
-            renderPanier(); // Met à jour l'affichage "En cours" ou "Livré"
+        const res = await fetch('/mes_commandes/etat', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+        if (!res.ok) return;
+        const data = await res.json();
+        const cmd = (data.commandes || []).find(c => c.reference === ref);
+        if (!cmd) return;
+
+        const avant = localStorage.getItem('commande_active_info');
+        const apres = JSON.stringify(cmd);
+        if (avant === apres) return;
+
+        const ancienStatut = localStorage.getItem('commande_active_statut');
+        localStorage.setItem('commande_active_info', apres);
+        localStorage.setItem('commande_active_statut', cmd.status);
+        if (cmd.status !== ancienStatut && typeof notifier === 'function') {
+            notifier(cmd.label + (cmd.code && cmd.status === 'En cours de livraison' ? ' — code : ' + cmd.code : ''), { type: cmd.status === 'Livré' ? 'ok' : 'info' });
         }
+        renderPanier();
     } catch (e) {}
-}, 5000);
+}
+setInterval(suivreCommande, 5000);
+document.addEventListener('DOMContentLoaded', suivreCommande);
 
 
 function injecterNavigation() {
@@ -664,17 +787,31 @@ function injecterNavigation() {
     // 3. Construire le HTML des onglets
     let htmlContent = '';
     liens.forEach(lien => {
-        // Compare the full path instead of just the pop() value
-        const isActive = (path === lien.url) ? 'text-[#27ae60] border-b-2 border-[#27ae60]' : 'text-gray-600 hover:text-[#27ae60]';
-        const classeSpeciale = lien.special || '';
-        htmlContent += `<a href="${lien.url}" class="pb-1 transition-all font-bold ${isActive} ${classeSpeciale}">${lien.nom}</a>`;
+        const estCourant = (path === lien.url);
+        let classes;
+        if (lien.special) {
+            // Promos : toujours rouge, sur toutes les pages
+            classes = 'text-red-500 hover:text-red-700 animate-pulse' + (estCourant ? ' border-b-2 border-red-500' : '');
+        } else {
+            classes = estCourant ? 'text-[#27ae60] border-b-2 border-[#27ae60]' : 'text-gray-600 hover:text-[#27ae60]';
+        }
+        htmlContent += `<a href="${lien.url}" class="pb-1 transition-all font-bold ${classes}">${lien.nom}</a>`;
     });
 
     // 4. Ajouter le SÉPARATEUR pour éloigner la zone de connexion
     htmlContent += `<div class="h-6 w-[1px] bg-gray-200 mx-6 hidden md:block"></div>`;
 
     // 5. Zone de connexion (en utilisant la variable isConnected qu'on a créée)
-    if (typeof isConnected !== 'undefined' && isConnected) {
+    const roleActif = (typeof userRole !== 'undefined') ? userRole : '';
+    if (typeof isConnected !== 'undefined' && isConnected && (roleActif === 'livreur' || roleActif === 'admin')) {
+        const cible = roleActif === 'admin' ? '/admin' : '/livreur';
+        const libelle = roleActif === 'admin' ? 'Espace Admin' : 'Espace Livreur';
+        htmlContent += `
+            <a href="${cible}" class="flex items-center gap-3 bg-gray-50 px-3 py-1 rounded-full border border-gray-100">
+                <div class="w-8 h-8 bg-[#27ae60] text-white rounded-full flex items-center justify-center font-black shadow-sm text-xs">${userInitial || 'U'}</div>
+                <span class="text-[10px] font-bold text-gray-400 uppercase hidden sm:block">${libelle}</span>
+            </a>`;
+    } else if (typeof isConnected !== 'undefined' && isConnected) {
         // Menu si connecté (avec l'initiale)
         htmlContent += `
             <div class="flex items-center gap-3 bg-gray-50 px-3 py-1 rounded-full border border-gray-100 cursor-pointer" onclick="openProfile()">

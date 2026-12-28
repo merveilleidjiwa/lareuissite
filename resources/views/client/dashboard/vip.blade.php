@@ -1,19 +1,5 @@
 <?php
-if (!isset($action)) $action = '';
-if (!isset($erreur_reg)) $erreur_reg = '';
-if (!isset($erreur_login)) $erreur_login = '';
-if (!isset($message_reg)) $message_reg = '';
-?>
-<?php
 if (!isset($_SESSION['vip_nom'])) $_SESSION['vip_nom'] = 'VIP';
-?>
-<?php
-if (!isset($is_connected)) $is_connected = false;
-if (!isset($user_nom)) $user_nom = '';
-if (!isset($initiale)) $initiale = '';
-if (!isset($erreur)) $erreur = '';
-if (!isset($message)) $message = '';
-if (!isset($success)) $success = '';
 ?>
 <?php
 $erreur = '';
@@ -151,7 +137,13 @@ $success = '';
         </div>
     </div>
 
-    <script src="/script.js"></script>
+    <script>
+    window.KKIAPAY_CONFIG = {
+        publicKey: @json(config('services.kkiapay.public_key')),
+        sandbox: @json((bool) config('services.kkiapay.sandbox'))
+    };
+</script>
+<script src="/script.js"></script>
 
     <?php if (isset($_SESSION['vip_connecte'])): ?>
     <script>

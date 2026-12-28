@@ -1,0 +1,87 @@
+@php use App\Support\StatutCommande as S; @endphp
+<table class="w-full text-left text-sm">
+    <thead>
+        <tr class="text-gray-400 text-xs uppercase border-b">
+            <th class="pb-3 pr-3">N°</th>
+            <th class="pb-3 pr-3">Client</th>
+            <th class="pb-3 pr-3">Adresse</th>
+            <th class="pb-3 pr-3">Total</th>
+            <th class="pb-3 pr-3">Statut</th>
+            <th class="pb-3 pr-3">Livreur</th>
+            <th class="pb-3 pr-3">Code</th>
+            <th class="pb-3">Action</th>
+        </tr>
+    </thead>
+    @forelse($commandes as $c)
+        <tbody data-id="{{ $c->id }}" data-status="{{ $c->status }}">
+            <tr class="border-b align-top {{ $c->status === S::EN_ATTENTE ? 'bg-orange-50' : '' }}">
+                <td class="py-4 pr-3 font-bold">#{{ $c->id }}<br><span class="text-[10px] text-gray-400 font-normal">{{ $c->created_at->format('d/m H:i') }}</span></td>
+                <td class="py-4 pr-3">
+                    {{ $c->user?->prenom }} {{ $c->user?->nom }}<br>
+                    <span class="text-xs text-gray-500">{{ $c->user?->telephone }}</span>
+                </td>
+                <td class="py-4 pr-3 text-xs">
+                    {{ $c->shipping_address }}
+                    @if($c->latitude && $c->longitude)
+                        <br><a class="text-blue-600 underline" target="_blank" href="https://www.google.com/maps?q={{ $c->latitude }},{{ $c->longitude }}">Voir sur la carte</a>
+                    @endif
+                </td>
+                <td class="py-4 pr-3 font-bold text-green-600">
+                    {{ number_format($c->total_amount, 0, '.', ' ') }} F
+                    <br><span class="text-[10px] text-gray-400 font-normal">articles {{ number_format($c->sous_total, 0, '.', ' ') }} (boutique) + livraison {{ number_format($c->frais_livraison, 0, '.', ' ') }} (livreur)</span>
+                    <br>
+                    @if($c->status === S::ANNULEE)
+                        @if($c->paye)<span class="text-[10px] font-bold text-red-600">Payé — à rembourser</span>@else<span class="text-[10px] text-gray-400">Annulée</span>@endif
+                    @elseif($c->paye)
+                        <span class="text-[10px] text-green-600">Articles payés en ligne</span>
+                    @elseif($c->paiementAVerifier())
+                        <span class="text-[10px] font-bold text-red-600">Paiement à vérifier</span>
+                    @elseif($c->status === S::LIVREE)
+                        <span class="text-[10px] text-green-600">Articles encaissés en espèces</span>
+                    @else
+                        <span class="text-[10px] text-orange-500">Articles à encaisser en espèces</span>
+                    @endif
+                </td>
+                <td class="py-4 pr-3 text-xs font-bold uppercase">{{ $c->status }}</td>
+                <td class="py-4 pr-3 text-xs">{{ $c->livreur?->name ?? '—' }}</td>
+                <td class="py-4 pr-3 font-mono text-xs">{{ $c->code_confirmation }}</td>
+                <td class="py-4">
+                    @if($c->paiementAVerifier())
+                        <form method="POST" action="{{ route('admin.commandes.paiement', $c->id) }}" class="mb-2" onsubmit="return confirm('Avez-vous vérifié ce paiement dans le tableau de bord Kkiapay ?{{ $c->transaction_id ? ' Transaction : '.$c->transaction_id : '' }}');">
+                            @csrf
+                            <button type="submit" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Confirmer le paiement</button>
+                        </form>
+                    @endif
+                    @if(in_array($c->status, [S::EN_ATTENTE, S::ASSIGNEE], true))
+                        <form method="POST" action="{{ route('admin.commandes.assigner', $c->id) }}" class="flex gap-2 mb-2">
+                            @csrf
+                            <select name="livreur_id" required class="border rounded-lg p-2 text-xs">
+                                <option value="">Livreur…</option>
+                                @foreach($livreurs as $l)
+                                    <option value="{{ $l->id }}" @selected($c->livreur_id === $l->id)>{{ $l->name }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg">{{ $c->livreur_id ? 'Réassigner' : 'Assigner' }}</button>
+                        </form>
+                    @endif
+                    @if(!in_array($c->status, [S::LIVREE, S::ANNULEE], true))
+                        <form method="POST" action="{{ route('admin.commandes.annuler', $c->id) }}" onsubmit="return confirm('Annuler cette commande ?');">
+                            @csrf
+                            <button type="submit" class="text-red-500 text-xs font-bold">Annuler</button>
+                        </form>
+                    @endif
+                </td>
+            </tr>
+            <tr class="border-b">
+                <td></td>
+                <td colspan="7" class="pb-3 text-[11px] text-gray-500">
+                    @foreach(($c->details ?? []) as $item)
+                        • {{ $item['product']['nom'] ?? 'Article' }} ({{ $item['details'] ?? '' }}){{ isset($item['prix']) ? ' — '.number_format($item['prix'], 0, '.', ' ').' F' : '' }}<br>
+                    @endforeach
+                </td>
+            </tr>
+        </tbody>
+    @empty
+        <tbody><tr><td colspan="8" class="py-10 text-center text-gray-400 italic">Aucune commande pour l'instant.</td></tr></tbody>
+    @endforelse
+</table>

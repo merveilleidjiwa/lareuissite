@@ -1,28 +1,11 @@
-<?php
-if (!isset($is_connected)) $is_connected = false;
-if (!isset($user_nom)) $user_nom = '';
-if (!isset($initiale)) $initiale = '';
-if (!isset($erreur)) $erreur = '';
-if (!isset($message)) $message = '';
-if (!isset($success)) $success = '';
-?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>La Réussite - Contact</title>
-    <link rel="stylesheet" href="/style.css">
-    <script src="/tailwind.js"></script>
-    <script>
-        tailwind.config = { theme: { extend: { colors: { brand: { green: '#27ae60', light: '#f4fbf7', orange: '#F9A825', dark: '#333333' } } } } }
-    </script>
-    <link rel="stylesheet" href="/css/all.min.css">
-<body class="min-h-screen flex flex-col font-sans bg-[#f4fbf7] text-[#333333] preload-flash">
+@extends('layouts.site')
 
+@section('title', 'La Réussite - Contact')
+@section('body_class', 'preload-flash')
+
+@section('content')
     <div id="page-transition" class="page-transition-overlay"><img src="/logo-reussite.png" alt=""></div>
 
-    @include('partials.header')
 
     <main class="flex-grow w-full max-w-[800px] mx-auto px-4 py-24 animate-fade-up">
         <h1 class="text-5xl font-display text-center text-[#333333] mb-4 tracking-wider">Contactez-nous</h1>
@@ -49,9 +32,11 @@ if (!isset($success)) $success = '';
         </form>
     </main>
 
-    @include('partials.footer')
+    
+@endsection
 
-    <div id="cart-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex justify-end hidden">
+@push('scripts')
+<div id="cart-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex justify-end hidden">
         <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col transform transition-transform duration-300">
             <div class="p-6 border-b flex justify-between items-center bg-[#f4fbf7]">
                 <h2 class="text-3xl font-display tracking-wider text-[#333333] flex items-center gap-3">
@@ -77,7 +62,7 @@ if (!isset($success)) $success = '';
         </div>
     </div>
 
-    <script src="/script.js"></script>
+    
     <script>
         document.getElementById('contact-form').addEventListener('submit', function(e) {
             e.preventDefault(); 
@@ -88,6 +73,4 @@ if (!isset($success)) $success = '';
             window.open(`https://wa.me/2290167424373?text=${encodeURIComponent(text)}`, '_blank');
         });
     </script>
-    <script src="/js/page-loader.js"></script>
-</body>
-</html>
+@endpush

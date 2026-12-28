@@ -3,71 +3,92 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Connexion Livreur - La Réussite</title>
+<title>La Réussite Agronomique — Connexion Livreur</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Baloo+2:wght@600;700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-<style>
-    body { font-family: 'Poppins', sans-serif; background-color: #f9fafb; }
-</style>
+<link rel="stylesheet" href="{{ asset('css/auth.css') }}">
 </head>
-<body class="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+<body>
 
-<div class="bg-white p-8 md:p-10 rounded-[30px] shadow-2xl w-full max-w-md relative overflow-hidden border-t-8 border-[#27ae60]">
-    <div class="absolute top-0 right-0 opacity-5 pointer-events-none transform translate-x-1/4 -translate-y-1/4">
-        <i class="fas fa-motorcycle" style="font-size: 150px;"></i>
+<div class="bg-circles">
+    <div class="bg-circle-1"></div>
+    <div class="bg-circle-2"></div>
+</div>
+
+<div class="page-container">
+
+  <a href="{{ url('/') }}" class="brand">
+    <div class="badge">
+      <img src="{{ asset('logo-reussite.png') }}" alt="Logo">
     </div>
+    <h1>La Réussite</h1>
+    <div class="sub">ESPACE LIVREUR</div>
+  </a>
 
-    <div class="text-center mb-8 relative z-10">
-        <img src="/logo-reussite.png" alt="Logo" class="h-16 w-16 mx-auto rounded-2xl shadow-sm border border-gray-100 mb-4">
-        <h2 class="text-2xl font-black text-gray-800 uppercase tracking-widest">Espace Livreur</h2>
-        <p class="text-sm text-gray-500 mt-2">Connectez-vous pour voir vos missions.</p>
+  <div class="card">
+    <div class="card-head">
+      <h2 class="title">Espace Livreur</h2>
+      <p class="subtitle">Connectez-vous pour voir vos missions.</p>
     </div>
 
     @if(session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-6 text-sm font-bold text-center">
-            {{ session('success') }}
-        </div>
+      <div style="background:#ECFDF5; color:#065F46; padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:10px; border:1px solid #34D399; font-weight: bold;">
+        {{ session('success') }}
+      </div>
     @endif
 
-    @if(session('erreur'))
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-6 text-sm font-bold text-center">
-            {{ session('erreur') }}
-        </div>
+    @if(session('error') || session('erreur'))
+      <div style="background:#FEF2F2; color:#B91C1C; padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:10px; border:1px solid #FCA5A5;">
+        {{ session('error') ?? session('erreur') }}
+      </div>
     @endif
 
-    <form method="POST" action="{{ route('livreur.login.submit') }}" class="space-y-5 relative z-10">
-        @csrf
-        <div>
-            <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Email</label>
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                    <i class="fas fa-envelope"></i>
-                </div>
-                <input type="email" name="email" required class="w-full pl-10 p-3 border-2 border-gray-100 rounded-xl bg-gray-50 outline-none focus:border-[#27ae60] focus:ring-4 focus:ring-[#27ae60]/10 transition-all">
-            </div>
-        </div>
-        
-        <div>
-            <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Mot de passe</label>
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                    <i class="fas fa-lock"></i>
-                </div>
-                <input type="password" name="password" required class="w-full pl-10 p-3 border-2 border-gray-100 rounded-xl bg-gray-50 outline-none focus:border-[#27ae60] focus:ring-4 focus:ring-[#27ae60]/10 transition-all">
-            </div>
-        </div>
+    <form method="POST" action="{{ route('livreur.login.submit') }}" style="display:flex; flex-direction:column; gap:14px;">
+      @csrf
+      <div class="field">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+        <input type="email" name="email" required placeholder="votre@email.com">
+      </div>
 
-        <button type="submit" class="w-full bg-[#27ae60] hover:bg-[#1e8449] text-white font-black py-4 rounded-xl shadow-lg transition-colors uppercase tracking-widest mt-2">
-            Se Connecter <i class="fas fa-arrow-right ml-2"></i>
-        </button>
+      <div class="field">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input type="password" name="password" required placeholder="Mot de passe" id="pw-login">
+        <div class="eye" onclick="togglePw('pw-login', this)">
+          <i class="fas fa-eye"></i>
+        </div>
+      </div>
+
+      <div style="text-align:right; margin-top:-4px;"><a href="{{ route('password.request', 'livreur') }}" style="font-size:12.5px; color:#27ae60; font-weight:600; text-decoration:none;">Mot de passe oublié ?</a></div>
+
+      <button type="submit" class="btn-primary">
+        Se connecter
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
     </form>
 
-    <div class="mt-8 text-center border-t border-gray-100 pt-6 relative z-10">
-        <p class="text-sm text-gray-500 mb-3">Vous n'avez pas encore de compte ?</p>
-        <a href="{{ route('postuler_livreur') }}" class="text-[#27ae60] font-bold hover:underline">Postuler pour devenir livreur</a>
-    </div>
+    <p class="switch-line">Pas encore livreur ? <a href="{{ route('livreur.signup') }}">Postuler ici</a></p>
+  </div>
+
+  <a href="{{ url('/') }}" class="hint"><i class="fas fa-arrow-left"></i> Retour à l'accueil</a>
+
 </div>
+
+<script>
+function togglePw(id, el){
+  const input = document.getElementById(id);
+  const icon = el.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.remove('fa-eye');
+    icon.classList.add('fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.remove('fa-eye-slash');
+    icon.classList.add('fa-eye');
+  }
+}
+</script>
 
 </body>
 </html>

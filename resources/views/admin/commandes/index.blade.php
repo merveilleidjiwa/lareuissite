@@ -1,0 +1,50 @@
+@extends('admin.layouts.master')
+
+@section('title', 'Commandes')
+
+@section('content')
+    <div id="commandes-zone" class="bg-white p-6 rounded-[30px] shadow-lg overflow-x-auto">
+        @include('admin.commandes._liste')
+    </div>
+@endsection
+
+@push('scripts')
+<script>
+    // Liste actualisée toutes les 5 s : nouvelle commande = son d'alerte, changement de statut = bulle.
+    (function () {
+        const zone = document.getElementById('commandes-zone');
+        const etat = () => { const m = {}; zone.querySelectorAll('tbody[data-id]').forEach(e => m[e.dataset.id] = e.dataset.status); return m; };
+        let connus = etat();
+        if (window.inviterAuSon) window.inviterAuSon();
+
+        setInterval(async () => {
+            // pas de remplacement pendant que l'admin choisit un livreur
+            if (zone.contains(document.activeElement) && ['SELECT', 'INPUT'].includes(document.activeElement.tagName)) return;
+            try {
+                const r = await fetch('{{ route('admin.commandes.liste') }}', { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (r.status === 401 || r.status === 302) { location.reload(); return; }
+                if (!r.ok) return;
+                const html = await r.text();
+                const tmp = document.createElement('div'); tmp.innerHTML = html;
+                const nouveau = {};
+                tmp.querySelectorAll('tbody[data-id]').forEach(e => nouveau[e.dataset.id] = e.dataset.status);
+
+                let nouvelles = 0, changements = [];
+                for (const id in nouveau) {
+                    if (!(id in connus)) nouvelles++;
+                    else if (connus[id] !== nouveau[id]) changements.push('#' + id + ' → ' + nouveau[id]);
+                }
+                if (JSON.stringify(nouveau) !== JSON.stringify(connus)) {
+                    zone.innerHTML = tmp.innerHTML;
+                    connus = nouveau;
+                    if (nouvelles) notifier('🛒 ' + nouvelles + ' nouvelle(s) commande(s) !', { type: 'urgent' });
+                    else if (changements.length) notifier('Commande ' + changements[0], { type: 'info' });
+                } else {
+                    // même statuts : on met quand même à jour (paiement confirmé, livreur…)
+                    if (zone.innerHTML.length !== tmp.innerHTML.length) zone.innerHTML = tmp.innerHTML;
+                }
+            } catch (e) {}
+        }, 5000);
+    })();
+</script>
+@endpush

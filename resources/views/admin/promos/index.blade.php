@@ -1,34 +1,9 @@
-<?php
-if (!isset($compteur)) $compteur = '';
-if (!isset($promos_actives)) $promos_actives = [];
-if (!isset($nom)) $nom = '';
-?>
-<?php
-if (!isset($produits)) $produits = [];
-?>
-<?php
-if (!isset($is_connected)) $is_connected = false;
-if (!isset($user_nom)) $user_nom = '';
-if (!isset($initiale)) $initiale = '';
-if (!isset($erreur)) $erreur = '';
-if (!isset($message)) $message = '';
-if (!isset($success)) $success = '';
-?>
-<?php
-$erreur = '';
-$message = '';
-$success = '';
-?>
+@extends('admin.layouts.master')
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Promotions - La Réussite</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>tailwind.config = { theme: { extend: { colors: { brand: { green: '#27ae60', light: '#f4fbf7', orange: '#F9A825', dark: '#333333' } } } } }</script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <script>
+@section('title', 'Promotions')
+
+@push('head')
+<script>
         function openPromoModal(id, name) {
             document.getElementById('modal_produit_id').value = id;
             document.getElementById('modal_produit_nom').innerText = name;
@@ -38,11 +13,10 @@ $success = '';
             document.getElementById('promoModal').classList.add('hidden');
         }
     </script>
-</head>
-<body class="bg-gray-50 p-6">
-    <a href="{{ url('admin') }}" class="text-orange-600 font-bold mb-6 block"><i class="fas fa-arrow-left"></i> RETOUR ACCUEIL ADMIN</a>
+@endpush
 
-    @if(session('success'))
+@section('content')
+@if(session('success'))
         <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-6 max-w-[1200px] mx-auto" role="alert">
             <span class="block sm:inline">{{ session('success') }}</span>
         </div>
@@ -75,7 +49,7 @@ $success = '';
                             @endif
 
                             <div class="flex items-center gap-4 mb-4">
-                                <img src="{{ $p['image'] ?? '' }}" class="w-16 h-16 rounded-xl object-cover border border-gray-100 shadow-sm">
+                                <img src="{{ !empty($p['image']) ? asset('storage/'.$p['image']) : asset('logo-reussite.png') }}" class="w-16 h-16 rounded-xl object-cover border border-gray-100 shadow-sm">
                                 <div>
                                     <h3 class="font-bold text-gray-800 text-sm uppercase leading-tight">{{ $p['nom'] ?? 'Produit' }}</h3>
                                     <p class="text-xs text-gray-500 mt-1 font-bold">{{ $p['prix'] ?? 0 }} FCFA</p>
@@ -131,5 +105,4 @@ $success = '';
             </form>
         </div>
     </div>
-</body>
-</html>
+@endsection

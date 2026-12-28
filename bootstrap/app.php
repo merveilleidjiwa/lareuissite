@@ -12,7 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'client' => \App\Http\Middleware\EnsureClient::class,
+            'livreur' => \App\Http\Middleware\EnsureLivreur::class,
+            'livreur.actif' => \App\Http\Middleware\EnsureLivreurActif::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

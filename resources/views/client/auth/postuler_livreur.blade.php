@@ -1,20 +1,15 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Postuler comme Livreur - La Réussite</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+@extends('layouts.site')
+
+@section('title', 'Postuler comme Livreur - La Réussite')
+
+@push('head')
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Poppins', sans-serif; background-color: #f9fafb; }
     </style>
-</head>
-<body class="min-h-screen flex flex-col">
+@endpush
 
-    @include('partials.header')
-
+@section('content')
     <!-- Hero Section -->
     <section class="flex-1 bg-gradient-to-br from-[#27ae60] to-[#1e8449] text-white py-20 px-6 relative overflow-hidden">
         <!-- Decoration -->
@@ -95,7 +90,5 @@
         </a>
     </section>
 
-    @include('partials.footer')
-
-</body>
-</html>
+    
+@endsection

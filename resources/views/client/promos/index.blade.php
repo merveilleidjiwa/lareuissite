@@ -1,50 +1,21 @@
-<?php
-if (!isset($is_connected)) $is_connected = false;
-if (!isset($user_nom)) $user_nom = '';
-if (!isset($initiale)) $initiale = '';
-if (!isset($erreur)) $erreur = '';
-if (!isset($message)) $message = '';
-if (!isset($success)) $success = '';
-?>
-<?php
-$erreur = '';
-$message = '';
-$success = '';
-?>
+@extends('layouts.site')
 
+@section('title', 'La Réussite - Promos')
+@section('body_class', 'preload-flash')
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>La Réussite - Promos</title>
-    <link rel="stylesheet" href="/style.css">
-   <script src="/tailwind.js"></script>
-    <script>tailwind.config = { theme: { extend: { colors: { brand: { green: '#27ae60', light: '#f4fbf7', orange: '#F9A825', dark: '#333333' } } } } }</script>
-    <link rel="stylesheet" href="/css/all.min.css">
-</head>
-
-<script>
-    var isConnected = <?php echo $is_connected ? 'true' : 'false'; ?>;
-    var userInitial = "<?php echo $initiale; ?>";
-</script>
-<script src="/script.js"></script>
-
-
-<body class="min-h-screen flex flex-col font-sans bg-[#f4fbf7] text-[#333333] preload-flash">
-
+@section('content')
     <div id="page-transition" class="page-transition-overlay"><img src="/logo-reussite.png" alt=""></div>
 
-    @include('partials.header')
 
     <main class="flex-grow w-full max-w-[1200px] mx-auto px-4 py-24">
         <h1 class="text-6xl font-display text-center text-[#d84315] mb-4 tracking-wider animate-fade-up">Offres Spéciales</h1>
         <p class="text-center text-gray-600 mb-16 text-xl animate-fade-up" style="animation-delay: 0.2s;">Profitez de nos réductions exclusives pour le Ramadan et Pâques !</p>
         <div id="promo-products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10"></div>
     </main>
-    @include('partials.footer')
+    
+@endsection
 
+@push('scripts')
 <div id="options-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[70] flex justify-center items-end sm:items-center hidden transition-all">
     <div class="bg-white w-full max-w-md sm:rounded-3xl rounded-t-3xl p-6 relative shadow-2xl animate-fade-up">
         <button onclick="closeOptionsModal()" class="absolute top-4 right-4 w-8 h-8 bg-gray-100 rounded-full text-gray-500 hover:bg-red-100 hover:text-red-500 transition-colors flex items-center justify-center">
@@ -82,7 +53,4 @@ $success = '';
             </div>
         </div>
     </div>
-
-    <script src="/js/page-loader.js"></script>
-</body>
-</html>
+@endpush

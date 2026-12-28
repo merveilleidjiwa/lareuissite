@@ -15,9 +15,15 @@ return new class extends Migration
             $table->decimal('prix', 10, 2);
             $table->string('image')->nullable();
             $table->string('categorie')->nullable();
-            $table->json('tarifs')->nullable();
             $table->string('sous_categorie')->nullable();
+            $table->json('tarifs')->nullable();
             $table->string('statut')->default('actif');
+            $table->boolean('en_stock')->default(true);
+            $table->string('unite_mesure')->default('g');
+            $table->integer('quantite_mesure')->default(100);
+            $table->boolean('en_promo')->default(false);
+            $table->string('nom_promo')->nullable();
+            $table->integer('pourcentage_promo')->nullable();
             $table->timestamps();
         });
     }

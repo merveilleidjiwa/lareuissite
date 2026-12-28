@@ -1,60 +1,69 @@
-<?php
-if (!isset($initiale)) $initiale = 'U';
-if (!isset($user_nom)) $user_nom = 'Utilisateur';
-if (!isset($user_infos)) $user_infos = ['email'=>'user@example.com', 'telephone'=>'00000000'];
-if (!isset($historique)) $historique = [];
-?>
-<?php
-if (!isset($is_connected)) $is_connected = false;
-if (!isset($user_nom)) $user_nom = '';
-if (!isset($initiale)) $initiale = '';
-if (!isset($erreur)) $erreur = '';
-if (!isset($message)) $message = '';
-if (!isset($success)) $success = '';
-?>
-<?php
-$erreur = '';
-$message = '';
-$success = '';
-?>
+@extends('layouts.site')
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon Profil - La Réussite</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-</head>
-<body class="bg-gray-50 min-h-screen font-sans">
+@section('title', 'Mon Profil - La Réussite')
 
-    <header class="bg-white shadow-sm p-4">
-        <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <a href="{{ url('/') }}" class="flex flex-col justify-center"><span class="text-3xl font-brand text-[#27ae60] leading-none">La Réussite</span><span class="text-[0.55rem] text-[#F9A825] uppercase tracking-[0.25em] font-black pl-1 mt-0.5">Agronomique</span></a>
-            <a href="{{ url('logout') }}" class="text-red-500 text-sm font-bold"><i class="fas fa-sign-out-alt"></i> Quitter</a>
+@section('content')
+<div class="max-w-4xl mx-auto px-4 py-10">
+
+    <div class="bg-white rounded-[30px] shadow-lg p-8 flex flex-col md:flex-row items-center gap-8 border-t-8 border-[#27ae60]">
+        <div class="w-28 h-28 bg-[#27ae60] text-white rounded-full flex items-center justify-center font-black text-5xl shadow-inner flex-shrink-0">
+            {{ strtoupper(substr($user->prenom, 0, 1)) }}
         </div>
-    </header>
-
-    <main class="max-w-4xl mx-auto py-12 px-4">
-        <div class="bg-white p-10 rounded-[40px] shadow-lg border border-gray-100 flex flex-col md:flex-row items-center gap-10">
-            
-            <div class="w-32 h-32 bg-[#27ae60] text-white rounded-full flex items-center justify-center font-black text-6xl shadow-inner flex-shrink-0">
-                <?php echo $initiale; ?>
-            </div>
-
-            <div class="flex-grow text-center md:text-left space-y-4">
-                <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">Mon Espace Personnel</p>
-                <h1 class="text-4xl font-extrabold text-gray-900"><?php echo $user_nom; ?></h1>
-                
-                <div class="grid md:grid-cols-2 gap-4 pt-4 border-t border-gray-100 text-sm">
-                    <p class="text-gray-600"><i class="fas fa-envelope text-[#27ae60] mr-2"></i> <?php echo $user_infos['email']; ?></p>
-                    <p class="text-gray-600"><i class="fab fa-whatsapp text-[#27ae60] mr-2"></i> <?php echo $user_infos['telephone']; ?></p>
-                    <p class="text-gray-600 col-span-2 text-xs italic">Membre depuis le : <?php echo date('d/m/Y', strtotime($user_infos['date_inscription'])); ?></p>
-                </div>
+        <div class="flex-grow text-center md:text-left space-y-3">
+            <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">Mon espace personnel</p>
+            <h1 class="text-3xl font-extrabold text-gray-900">{{ $user->prenom }} {{ $user->nom }}</h1>
+            <div class="grid md:grid-cols-2 gap-3 pt-3 border-t border-gray-100 text-sm">
+                <p class="text-gray-600"><i class="fas fa-envelope text-[#27ae60] mr-2"></i>{{ $user->email }}</p>
+                <p class="text-gray-600"><i class="fab fa-whatsapp text-[#27ae60] mr-2"></i>{{ $user->telephone }}</p>
+                <p class="text-gray-400 col-span-2 text-xs italic">Membre depuis le {{ $user->created_at->format('d/m/Y') }}</p>
             </div>
         </div>
-    </main>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-bold uppercase"><i class="fas fa-sign-out-alt mr-1"></i> Déconnexion</button>
+        </form>
+    </div>
 
-</body>
-</html>
+    <h2 class="text-xl font-black uppercase text-gray-800 mt-12 mb-4"><i class="fas fa-receipt text-[#27ae60] mr-2"></i> Mes commandes</h2>
+
+    @if(session('success'))
+        <div class="bg-green-100 text-green-700 p-3 rounded-xl text-sm font-bold mb-4">{{ session('success') }}</div>
+    @endif
+    @if(session('erreur'))
+        <div class="bg-red-100 text-red-700 p-3 rounded-xl text-sm font-bold mb-4">{{ session('erreur') }}</div>
+    @endif
+    <div id="commandes-zone">
+        @include('client.dashboard._commandes')
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    // Mise à jour automatique de la liste : statut, code de livraison, annulation
+    (function () {
+        const zone = document.getElementById('commandes-zone');
+        let connus = {};
+        zone.querySelectorAll('[data-id]').forEach(e => connus[e.dataset.id] = e.dataset.status);
+        setInterval(async () => {
+            try {
+                const r = await fetch('{{ route('profil.commandes') }}', { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!r.ok) return;
+                const tmp = document.createElement('div'); tmp.innerHTML = await r.text();
+                let changement = false, message = '';
+                tmp.querySelectorAll('[data-id]').forEach(e => {
+                    if (connus[e.dataset.id] !== e.dataset.status) {
+                        changement = true;
+                        if (connus[e.dataset.id] !== undefined) message = 'Commande #' + e.dataset.id + ' : ' + e.querySelector('.font-black.uppercase').textContent.trim();
+                        connus[e.dataset.id] = e.dataset.status;
+                    }
+                });
+                if (changement) {
+                    zone.innerHTML = tmp.innerHTML;
+                    if (message) notifier(message, { type: 'info' });
+                }
+            } catch (e) {}
+        }, 5000);
+    })();
+</script>
+@endpush

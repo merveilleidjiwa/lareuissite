@@ -56,3 +56,14 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+## Après un clone
+
+```bash
+cp .env.example .env
+php artisan key:generate
+# créer la base MySQL `lareussite`, renseigner DB_USERNAME / DB_PASSWORD dans .env
+php artisan migrate:fresh --seed
+php artisan storage:link   # indispensable pour afficher les images (produits, slides)
+```
