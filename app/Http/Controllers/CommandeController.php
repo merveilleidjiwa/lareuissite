@@ -39,6 +39,10 @@ class CommandeController extends Controller
 
         $livraison = TarifLivraison::calculer($data['latitude'] ?? null, $data['longitude'] ?? null);
 
+        if ($refus = $this->horsZone($livraison)) {
+            return $refus;
+        }
+
         return response()->json([
             'sous_total' => $panier['sous_total'],
             'frais' => $livraison['frais'],
@@ -50,6 +54,18 @@ class CommandeController extends Controller
             'livraison_en_especes' => $livraison['frais'],
             'paiement_livraison_possible' => (bool) config('livraison.paiement_a_la_livraison'),
         ]);
+    }
+
+    private function horsZone(array $livraison)
+    {
+        $max = config('livraison.distance_max_km');
+        if ($max <= 0 || $livraison['distance'] === null || $livraison['distance'] <= $max) {
+            return null;
+        }
+
+        return response()->json([
+            'message' => "Désolé, nous livrons jusqu'à {$max} km de la boutique (vous êtes à {$livraison['distance']} km).",
+        ], 422);
     }
 
     public function store(Request $request)
@@ -72,6 +88,10 @@ class CommandeController extends Controller
 
         if ($data['mode'] === 'livraison' && !config('livraison.paiement_a_la_livraison')) {
             return response()->json(['message' => 'Le paiement des articles à la livraison n\'est pas disponible : payez-les en ligne.'], 422);
+        }
+
+        if ($data['mode'] === 'livraison' && ($refus = $this->horsZone($livraison))) {
+            return $refus;
         }
 
         // Paiement à la livraison : on refuse si les prix ont changé depuis l'affichage.

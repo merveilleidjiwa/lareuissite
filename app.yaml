@@ -1,0 +1,6 @@
+kind: wasmer.io/App.v0
+volumes:
+  - name: images
+    mount: /app/public/storage
+  - name: prive
+    mount: /app/storage/app
