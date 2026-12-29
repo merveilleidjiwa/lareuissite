@@ -453,6 +453,7 @@ function renderPanier() {
                         <p class="text-base font-black text-[#27ae60] uppercase ${termine ? '' : 'animate-pulse'}">${label}</p>
                     </div>
                     ${code}
+                    ${(info && info.facture) ? `<a href="${info.facture}" target="_blank" class="block w-full bg-[#27ae60] text-white py-3 rounded-xl font-bold uppercase text-[11px]"><i class="fas fa-file-invoice mr-2"></i>Télécharger la facture</a>` : ''}
                     ${annuler}
                 </div>`;
         }
@@ -669,9 +670,13 @@ async function handleCheckout() {
                     <p><i class="fas fa-mobile-alt text-green-600 mr-1"></i> <b>Maintenant, en ligne :</b> ${e.a_payer_en_ligne} F (les articles)</p>
                     <p><i class="fas fa-motorcycle text-green-600 mr-1"></i> <b>Au livreur, en espèces :</b> ${e.position ? e.livraison_en_especes + ' F (sa livraison)' : 'sa livraison, au prix qu\'il fixera'}</p>
                 </div>
+                <label class="flex gap-2 items-start text-[12px] mb-4 cursor-pointer">
+                    <input type="checkbox" id="accord-remboursement" class="mt-1 w-4 h-4 shrink-0">
+                    <span>J'accepte : je peux annuler tant que la préparation n'a pas commencé. Pour un remboursement, je fais ma réclamation depuis la page <a href="/contact" target="_blank" class="underline font-bold">Contact</a>.</span>
+                </label>
                 <button onclick="lancerPaiementMobileMoney()" class="w-full bg-[#27ae60] text-white py-4 rounded-xl font-bold uppercase text-xs mb-3 shadow-lg"><i class="fas fa-mobile-alt mr-2"></i> Payer les articles (${e.a_payer_en_ligne} F)</button>
                 ${(typeof paiementLivraison !== 'undefined' && paiementLivraison && e.paiement_livraison_possible)
-                    ? `<button onclick="finaliserLaCommande('livraison')" class="w-full bg-[#333] text-white py-4 rounded-xl font-bold uppercase text-xs shadow-lg"><i class="fas fa-hand-holding-usd mr-2"></i> Tout payer à la livraison</button>` : ''}
+                    ? `<button onclick="accordDonne() && finaliserLaCommande('livraison')" class="w-full bg-[#333] text-white py-4 rounded-xl font-bold uppercase text-xs shadow-lg"><i class="fas fa-hand-holding-usd mr-2"></i> Tout payer à la livraison</button>` : ''}
             </div>
         </div>`);
 }
@@ -681,7 +686,15 @@ function fermerChoixPaiement() {
     if (m) m.remove();
 }
 
+function accordDonne() {
+    const c = document.getElementById('accord-remboursement');
+    if (c && c.checked) return true;
+    alert("Cochez la case d'accord avant de continuer.");
+    return false;
+}
+
 function lancerPaiementMobileMoney() {
+    if (!accordDonne()) return;
     const e = estimationCourante;
     if (!e) return;
     fermerChoixPaiement();

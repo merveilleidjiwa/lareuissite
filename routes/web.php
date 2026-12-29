@@ -116,7 +116,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/commandes/liste', [AdminCommandeController::class, 'liste'])->name('commandes.liste');
     Route::post('/commandes/{commande}/paiement', [AdminCommandeController::class, 'confirmerPaiement'])->name('commandes.paiement');
     Route::post('/commandes/{commande}/assigner', [AdminCommandeController::class, 'assigner'])->name('commandes.assigner');
-    Route::post('/commandes/{commande}/annuler', [AdminCommandeController::class, 'annuler'])->name('commandes.annuler');
+    Route::post('/commandes/{commande}/preparer', [AdminCommandeController::class, 'preparer'])->name('commandes.preparer');
 
     // Produits
     Route::get('/produits', [AdminProduitController::class, 'index'])->name('produits.index');
@@ -155,3 +155,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/livreurs/{livreur}/document/{type}', [AdminLivreurController::class, 'voirDocument'])->name('livreurs.document');
     Route::delete('/livreurs/{livreur}', [AdminLivreurController::class, 'destroy'])->name('livreurs.supprimer');
 });
+
+// Facture : accessible par lien signé uniquement (envoyé au client)
+Route::get('/facture/{commande}', function (\App\Models\Commande $commande) {
+    abort_unless($commande->lienFacture(), 404);
+
+    return view('client.facture', ['c' => $commande->load('user')]);
+})->middleware('signed:relative')->name('facture');

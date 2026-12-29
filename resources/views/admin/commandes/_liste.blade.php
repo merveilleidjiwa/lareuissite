@@ -52,7 +52,21 @@
                             <button type="submit" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Confirmer le paiement</button>
                         </form>
                     @endif
-                    @if(in_array($c->status, [S::EN_ATTENTE, S::ASSIGNEE], true))
+                    @if($c->status === S::EN_ATTENTE && !$c->paiementAVerifier())
+                        <form method="POST" action="{{ route('admin.commandes.preparer', $c->id) }}" class="mb-2" onsubmit="return confirm('Lancer la préparation ? Le client ne pourra plus annuler.');">
+                            @csrf
+                            <button type="submit" class="bg-orange-500 text-white text-xs font-bold px-3 py-2 rounded-lg">Préparation</button>
+                        </form>
+                    @endif
+                    @if($c->lienFacture() && $c->user?->telephone)
+                        @php
+                            $tel = preg_replace('/\D/', '', $c->user->telephone);
+                            $tel = str_starts_with($tel, '229') ? $tel : '229'.$tel;
+                            $texte = "Bonjour {$c->user->prenom}, voici la facture de votre commande #{$c->id} : ".url($c->lienFacture());
+                        @endphp
+                        <a href="https://wa.me/{{ $tel }}?text={{ rawurlencode($texte) }}" target="_blank" rel="noopener" class="inline-block mb-2 bg-[#25D366] text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fab fa-whatsapp mr-1"></i>Facture</a>
+                    @endif
+                    @if(in_array($c->status, [S::PREPARATION, S::ASSIGNEE], true))
                         <form method="POST" action="{{ route('admin.commandes.assigner', $c->id) }}" class="flex gap-2 mb-2">
                             @csrf
                             <select name="livreur_id" required class="border rounded-lg p-2 text-xs">
@@ -62,12 +76,6 @@
                                 @endforeach
                             </select>
                             <button type="submit" class="bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg">{{ $c->livreur_id ? 'Réassigner' : 'Assigner' }}</button>
-                        </form>
-                    @endif
-                    @if(!in_array($c->status, [S::LIVREE, S::ANNULEE], true))
-                        <form method="POST" action="{{ route('admin.commandes.annuler', $c->id) }}" onsubmit="return confirm('Annuler cette commande ?');">
-                            @csrf
-                            <button type="submit" class="text-red-500 text-xs font-bold">Annuler</button>
                         </form>
                     @endif
                 </td>

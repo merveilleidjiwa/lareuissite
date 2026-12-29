@@ -38,4 +38,14 @@ class Commande extends Model
     {
         return $this->mode_paiement === 'mobile_money' && !$this->paye && $this->status !== 'Annulée';
     }
+
+    /** Lien signé vers la facture : disponible dès que la commande n'est plus annulable. */
+    public function lienFacture(): ?string
+    {
+        if (in_array($this->status, [\App\Support\StatutCommande::EN_ATTENTE, \App\Support\StatutCommande::ANNULEE], true)) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\URL::signedRoute('facture', ['commande' => $this->id], null, false);
+    }
 }

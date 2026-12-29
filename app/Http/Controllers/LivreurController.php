@@ -195,7 +195,7 @@ class LivreurController extends Controller
     public function refuser(Commande $commande)
     {
         // La course retourne à l'admin, qui peut la réassigner.
-        return $this->transition($commande, [StatutCommande::ASSIGNEE], StatutCommande::EN_ATTENTE, ['livreur_id' => null]);
+        return $this->transition($commande, [StatutCommande::ASSIGNEE], StatutCommande::PREPARATION, ['livreur_id' => null]);
     }
 
     public function arriveBoutique(Commande $commande)

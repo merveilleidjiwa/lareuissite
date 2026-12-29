@@ -33,7 +33,7 @@ class AdminCommandeController extends Controller
     {
         $request->validate(['livreur_id' => 'required|exists:livreurs,id']);
 
-        if (!in_array($commande->status, [StatutCommande::EN_ATTENTE, StatutCommande::ASSIGNEE], true)) {
+        if (!in_array($commande->status, [StatutCommande::PREPARATION, StatutCommande::ASSIGNEE], true)) {
             return back()->with('error', 'Cette commande ne peut plus être (ré)assignée : elle est '.mb_strtolower($commande->status).'.');
         }
 
@@ -62,14 +62,19 @@ class AdminCommandeController extends Controller
         return back()->with('success', "Paiement de la commande #{$commande->id} confirmé.");
     }
 
-    public function annuler(Commande $commande)
+    /** Dès ce clic, le client ne peut plus annuler. */
+    public function preparer(Commande $commande)
     {
-        if ($commande->status === StatutCommande::LIVREE) {
-            return back()->with('error', 'Une commande livrée ne peut pas être annulée.');
+        if ($commande->paiementAVerifier()) {
+            return back()->with('error', 'Paiement Mobile Money non vérifié : confirmez-le d\'abord.');
         }
 
-        $commande->update(['status' => StatutCommande::ANNULEE]);
+        // mise à jour conditionnelle : si le client vient d'annuler, rien ne change
+        $ok = Commande::whereKey($commande->id)->where('status', StatutCommande::EN_ATTENTE)
+            ->update(['status' => StatutCommande::PREPARATION]);
 
-        return back()->with('success', "Commande #{$commande->id} annulée.");
+        return $ok
+            ? back()->with('success', "Commande #{$commande->id} en préparation.")
+            : back()->with('error', 'Impossible : la commande a changé (annulée par le client ?).');
     }
 }

@@ -20,6 +20,12 @@
         @if(S::codeVisible($c->status))
             <p class="mt-3 text-sm bg-green-50 border border-green-200 rounded-xl p-3">Code à donner au livreur à la réception : <b class="tracking-widest text-lg">{{ $c->code_confirmation }}</b></p>
         @endif
+        @if($c->lienFacture())
+            <a href="{{ $c->lienFacture() }}" target="_blank" class="inline-block mt-3 bg-[#27ae60] text-white text-xs font-bold uppercase px-4 py-2 rounded-xl"><i class="fas fa-file-invoice mr-1"></i> Facture</a>
+        @endif
+        @if($c->status === S::ANNULEE && $c->paye)
+            <p class="mt-2 text-xs">Pour être remboursé, faites votre réclamation depuis la page <a href="{{ url('contact') }}" class="underline font-bold">Contact</a>.</p>
+        @endif
         @if(in_array($c->status, S::ANNULABLE, true))
             <form method="POST" action="{{ route('commande.annuler', $c->id) }}" class="mt-3" onsubmit="return confirm('Annuler cette commande ?');">
                 @csrf

@@ -162,6 +162,7 @@ class CommandeController extends Controller
                 'paye' => $c->paye,
                 'total' => (int) $c->total_amount,
                 'annulable' => in_array($c->status, StatutCommande::ANNULABLE, true),
+                'facture' => $c->lienFacture(),
             ]);
 
         return response()->json(['commandes' => $commandes]);
@@ -172,17 +173,25 @@ class CommandeController extends Controller
         abort_unless((int) $commande->user_id === Acces::id('client'), 403);
 
         if (!in_array($commande->status, StatutCommande::ANNULABLE, true)) {
-            $msg = 'Cette commande ne peut plus être annulée : le livreur est déjà en route.';
+            $msg = 'Cette commande ne peut plus être annulée : elle est déjà en préparation.';
 
             return $request->expectsJson()
                 ? response()->json(['message' => $msg], 409)
                 : back()->with('erreur', $msg);
         }
 
-        $commande->update(['status' => StatutCommande::ANNULEE]);
+        $ok = Commande::whereKey($commande->id)->whereIn('status', StatutCommande::ANNULABLE)
+            ->update(['status' => StatutCommande::ANNULEE]);
+        if (!$ok) {
+            $msg = 'Trop tard : la préparation vient de commencer.';
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $msg], 409)
+                : back()->with('erreur', $msg);
+        }
 
         $msg = $commande->paye
-            ? 'Commande annulée. Votre paiement sera remboursé : la boutique vous contactera.'
+            ? 'Commande annulée. Pour être remboursé, faites votre réclamation depuis la page Contact.'
             : 'Commande annulée.';
 
         return $request->expectsJson()

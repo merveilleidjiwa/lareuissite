@@ -5,6 +5,7 @@ namespace App\Support;
 class StatutCommande
 {
     public const EN_ATTENTE = 'En attente';
+    public const PREPARATION = 'En préparation';
     public const ASSIGNEE = 'Assignée';
     public const VERS_BOUTIQUE = 'Livreur en route vers la boutique';
     public const A_LA_BOUTIQUE = 'Livreur à la boutique';
@@ -15,13 +16,14 @@ class StatutCommande
     /** Statuts où la commande est entre les mains d'un livreur. */
     public const MISSION = [self::ASSIGNEE, self::VERS_BOUTIQUE, self::A_LA_BOUTIQUE, self::EN_LIVRAISON];
 
-    /** Le client peut encore annuler tant que le livreur n'a pas accepté. */
-    public const ANNULABLE = [self::EN_ATTENTE, self::ASSIGNEE];
+    /** Le client ne peut plus annuler dès que la préparation commence. */
+    public const ANNULABLE = [self::EN_ATTENTE];
 
     public static function libelleClient(string $statut): string
     {
         return match ($statut) {
             self::EN_ATTENTE => 'Commande reçue — en attente de prise en charge',
+            self::PREPARATION => 'Votre colis est en préparation 🧺',
             self::ASSIGNEE => 'Un livreur a été désigné pour votre commande',
             self::VERS_BOUTIQUE => 'Le livreur va récupérer votre commande à la boutique',
             self::A_LA_BOUTIQUE => 'Le livreur est à la boutique',
