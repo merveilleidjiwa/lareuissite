@@ -20,7 +20,7 @@
             <li>Moins de <b>1 km</b> : forfait de <b>100 F</b>.</li>
             <li>À partir de 1 km : <b>distance × prix au km</b>, avec un minimum de <b>100 F</b>.</li>
             <li>Le résultat est arrondi à la <b>cinquantaine</b> la plus proche.</li>
-            <li>Client qui ne partage pas sa position : forfait de <b>500 F</b>.</li>
+            <li>Client qui ne partage pas sa position : le <b>livreur fixe le prix</b> à l'arrivée.</li>
         </ul>
         <p class="text-xs text-gray-400 pt-2">Les frais de livraison reviennent entièrement au livreur : il les encaisse en espèces auprès du client. Les articles sont payés en ligne à la boutique.</p>
     </section>

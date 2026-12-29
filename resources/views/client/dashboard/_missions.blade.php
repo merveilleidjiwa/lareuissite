@@ -22,7 +22,12 @@
             </div>
             <div class="sm:text-right sm:max-w-[45%] bg-black/20 sm:bg-transparent rounded-2xl p-3 sm:p-0">
                 <p class="text-[10px] text-gray-400 italic">À encaisser auprès du client</p>
-                @if($m->mode_paiement === 'livraison')
+                @if(!$m->frais_livraison)
+                    <p class="text-sm font-black text-orange-400">Fixez le prix de la livraison sur place</p>
+                    @if($m->mode_paiement === 'livraison')
+                        <p class="text-[10px] text-gray-500">+ {{ number_format($m->sous_total, 0, '.', ' ') }} F d'articles à reverser à la boutique</p>
+                    @endif
+                @elseif($m->mode_paiement === 'livraison')
                     <p class="text-xl font-black text-[#27ae60]">{{ number_format($m->total_amount, 0, '.', ' ') }} F</p>
                     <p class="text-[10px] text-gray-500">dont {{ number_format($m->frais_livraison, 0, '.', ' ') }} F pour vous · {{ number_format($m->sous_total, 0, '.', ' ') }} F à reverser à la boutique</p>
                 @else

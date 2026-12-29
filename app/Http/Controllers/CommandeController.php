@@ -75,6 +75,7 @@ class CommandeController extends Controller
             'mode' => 'required|in:livraison,mobile_money',
             'transaction_id' => 'required_if:mode,mobile_money|nullable|string|max:100',
             'total_attendu' => 'nullable|numeric',
+            'repere' => 'nullable|string|max:150',
         ]);
 
         try {
@@ -132,7 +133,7 @@ class CommandeController extends Controller
             'mode_paiement' => $data['mode'],
             'transaction_id' => $data['mode'] === 'mobile_money' ? $data['transaction_id'] : null,
             'paiement_verifie_at' => $verifieAt,
-            'shipping_address' => $livraison['position'] ? 'GPS ('.$livraison['distance'].' km)' : 'Position non partagée',
+            'shipping_address' => trim(($data['repere'] ?? '').($livraison['position'] ? ' ('.$livraison['distance'].' km)' : ' (position non partagée)')),
             'latitude' => $data['latitude'] ?? null,
             'longitude' => $data['longitude'] ?? null,
             'details' => $panier['lignes'],

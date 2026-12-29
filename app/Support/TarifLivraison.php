@@ -8,11 +8,11 @@ class TarifLivraison
 {
     private const FICHIER = 'config/tarif_livraison.json';
 
-    public const BOUTIQUE_LAT = 9.3372;
-    public const BOUTIQUE_LON = 2.6303;
+    public const BOUTIQUE_LAT = 6.386000;     // test : Stade de l'Amitié, Cotonou
+    public const BOUTIQUE_LON = 2.379333;
     public const FRAIS_MINIMUM = 100;          // minimum garanti, et forfait sous 1 km
     public const SEUIL_FORFAIT_KM = 1.0;
-    public const FRAIS_SANS_POSITION = 500;    // client qui refuse de partager sa position
+    public const FRAIS_SANS_POSITION = 0;      // position non partagée : prix fixé par le livreur à l'arrivée
 
     public static function prixKm(): int
     {

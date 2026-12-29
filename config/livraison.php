@@ -6,5 +6,5 @@ return [
     'paiement_a_la_livraison' => (bool) env('PAIEMENT_A_LA_LIVRAISON', false),
 
     // Distance maximale livrée, à vol d'oiseau depuis la boutique. 0 = aucune limite.
-    'distance_max_km' => (float) env('DISTANCE_MAX_KM', 15),
+    'distance_max_km' => (float) env('DISTANCE_MAX_KM', 500),
 ];

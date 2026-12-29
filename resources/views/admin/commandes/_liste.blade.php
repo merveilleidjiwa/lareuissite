@@ -28,7 +28,7 @@
                 </td>
                 <td class="py-4 pr-3 font-bold text-green-600">
                     {{ number_format($c->total_amount, 0, '.', ' ') }} F
-                    <br><span class="text-[10px] text-gray-400 font-normal">articles {{ number_format($c->sous_total, 0, '.', ' ') }} (boutique) + livraison {{ number_format($c->frais_livraison, 0, '.', ' ') }} (livreur)</span>
+                    <br><span class="text-[10px] text-gray-400 font-normal">articles {{ number_format($c->sous_total, 0, '.', ' ') }} (boutique) + livraison {{ $c->frais_livraison ? number_format($c->frais_livraison, 0, '.', ' ') : 'à fixer' }} (livreur)</span>
                     <br>
                     @if($c->status === S::ANNULEE)
                         @if($c->paye)<span class="text-[10px] font-bold text-red-600">Payé — à rembourser</span>@else<span class="text-[10px] text-gray-400">Annulée</span>@endif

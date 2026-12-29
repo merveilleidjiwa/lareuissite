@@ -15,7 +15,7 @@
         </div>
         <p class="text-sm text-gray-600 mt-1">Total : <b>{{ number_format($c->total_amount, 0, '.', ' ') }} F</b> — articles {{ number_format($c->sous_total, 0, '.', ' ') }} F ({{ $paiement }})</p>
         @if(!$especes && $c->status !== S::ANNULEE)
-            <p class="text-xs text-gray-500">Livraison {{ number_format($c->frais_livraison, 0, '.', ' ') }} F : {{ $c->status === S::LIVREE ? 'réglée au livreur' : 'à remettre en espèces au livreur' }}</p>
+            <p class="text-xs text-gray-500">Livraison {{ $c->frais_livraison ? number_format($c->frais_livraison, 0, '.', ' ').' F' : '(prix fixé par le livreur)' }} : {{ $c->status === S::LIVREE ? 'réglée au livreur' : 'à remettre en espèces au livreur' }}</p>
         @endif
         @if(S::codeVisible($c->status))
             <p class="mt-3 text-sm bg-green-50 border border-green-200 rounded-xl p-3">Code à donner au livreur à la réception : <b class="tracking-widest text-lg">{{ $c->code_confirmation }}</b></p>

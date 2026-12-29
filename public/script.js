@@ -8,9 +8,9 @@ let rechercheActuelle = '';
 let currentProductForModal = null;
 let prixCalculeModal = 0;
 
-// Coordonnées de ta boutique (Exemple : Centre de Parakou)
-const BOUTIQUE_LAT = 9.3372; 
-const BOUTIQUE_LON = 2.6303;
+// Coordonnées de la boutique (test : Stade de l'Amitié, Cotonou)
+const BOUTIQUE_LAT = 6.386000;
+const BOUTIQUE_LON = 2.379333;
 
 /* ==========================================================
    2. MOTEUR DE CALCUL (GPS & LIVRAISON)
@@ -519,6 +519,77 @@ async function verifierSessionClient() {
 }
 
 let positionCourante = null;
+
+function chargerLeaflet() {
+    if (window.L) return Promise.resolve();
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = '/vendor/leaflet/leaflet.css';
+    document.head.appendChild(css);
+    return new Promise((ok, ko) => {
+        const js = document.createElement('script');
+        js.src = '/vendor/leaflet/leaflet.js';
+        js.onload = ok;
+        js.onerror = () => { js.remove(); ko(); };
+        document.head.appendChild(js);
+    });
+}
+
+/* Écran « Où livrer ? » : une épingle + un repère. Renvoie {lat, lon, repere}, ou null si fermé. */
+async function choisirLieu() {
+    try { await chargerLeaflet(); }
+    catch (e) { alert("La carte n'a pas pu se charger. Vérifiez votre connexion et réessayez."); return null; }
+
+    return new Promise((resolve) => {
+        document.body.insertAdjacentHTML('beforeend', `
+        <div id="lieu-modal" class="fixed inset-0 bg-black/70 z-[100] flex justify-center items-end sm:items-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 shadow-2xl">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-black uppercase text-[#333]">Où livrer ?</h3>
+                    <button type="button" id="lieu-fermer" class="text-2xl text-gray-400 px-2" aria-label="Fermer">&times;</button>
+                </div>
+                <p class="text-xs text-gray-500 mb-2">Touchez la carte pour poser l'épingle à l'endroit de la livraison.</p>
+                <div id="lieu-carte" class="relative z-0 w-full rounded-2xl" style="height:42vh"></div>
+                <button type="button" id="lieu-moi" class="w-full mt-2 border border-[#27ae60] text-[#27ae60] py-2 rounded-xl font-bold text-xs uppercase"><i class="fas fa-location-arrow mr-2"></i>Je suis sur place : ma position</button>
+                <input id="lieu-repere" maxlength="150" placeholder="Repère : quartier, portail, à côté de…" class="w-full mt-2 p-3 border border-gray-200 rounded-xl text-base">
+                <button type="button" id="lieu-ok" class="w-full mt-2 bg-[#27ae60] text-white py-3 rounded-xl font-bold uppercase text-sm">Valider ce lieu</button>
+            </div>
+        </div>`);
+        const el = (id) => document.getElementById(id);
+        const carte = L.map('lieu-carte').setView([BOUTIQUE_LAT, BOUTIQUE_LON], 12);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(carte);
+        const icone = L.divIcon({ className: '', html: '<div style="font-size:34px;line-height:1">📍</div>', iconSize: [34, 34], iconAnchor: [17, 32] });
+
+        let epingle = null;
+        const poser = (lat, lon) => {
+            if (epingle) epingle.setLatLng([lat, lon]);
+            else {
+                epingle = L.marker([lat, lon], { icon: icone, draggable: true }).addTo(carte);
+            }
+        };
+        carte.on('click', (ev) => poser(ev.latlng.lat, ev.latlng.lng));
+        if (positionCourante) { poser(positionCourante.lat, positionCourante.lon); carte.setView([positionCourante.lat, positionCourante.lon], 16); el('lieu-repere').value = positionCourante.repere; }
+
+        const fermer = (valeur) => { carte.remove(); el('lieu-modal').remove(); resolve(valeur); };
+        el('lieu-fermer').onclick = () => fermer(null);
+        el('lieu-moi').onclick = async () => {
+            el('lieu-moi').disabled = true;
+            const p = await positionClient();
+            if (!el('lieu-modal')) return;
+            el('lieu-moi').disabled = false;
+            if (!p) { alert("Position introuvable. Vérifiez que la localisation est activée et autorisée, ou posez l'épingle vous-même."); return; }
+            poser(p.lat, p.lon);
+            carte.setView([p.lat, p.lon], 16);
+        };
+        el('lieu-ok').onclick = () => {
+            if (!epingle) { alert("Touchez la carte pour poser l'épingle."); return; }
+            const repere = el('lieu-repere').value.trim();
+            if (repere.length < 3) { alert('Ajoutez un repère pour aider le livreur.'); return; }
+            const point = epingle.getLatLng().wrap();
+            fermer({ lat: point.lat, lon: point.lng, repere: repere });
+        };
+    });
+}
 let estimationCourante = null;
 let contexteKkiapay = null;
 let ecouteursKkiapay = false;
@@ -566,13 +637,10 @@ async function handleCheckout() {
         return;
     }
 
-    // 1. Position, demandée UNE fois et AVANT le paiement
-    if (typeof toast === 'function') toast('Localisation en cours…', 'info');
-    positionCourante = await positionClient();
-    if (!positionCourante) {
-        const cause = "Nous n'avons pas pu obtenir votre position.\nVérifiez que la localisation est activée sur votre appareil et autorisée pour ce site, puis réessayez.";
-        if (!confirm(cause + "\n\nOK : continuer sans position — livraison au forfait de 500 F, le livreur vous appellera.\nAnnuler : revenir au panier.")) return;
-    }
+    // 1. Lieu de livraison choisi sur la carte, AVANT le paiement
+    const lieu = await choisirLieu();
+    if (!lieu) return;
+    positionCourante = lieu;
 
     // 2. Montants exacts calculés par le serveur
     const res = await appelJson('/commande/estimation', {
@@ -583,7 +651,7 @@ async function handleCheckout() {
     if (!res.ok) { alert(messageErreur(res)); return; }
     estimationCourante = res.data;
     const e = estimationCourante;
-    const libelleLivraison = e.position ? `Livraison (${e.distance} km)` : 'Livraison (forfait, position non partagée)';
+    const libelleLivraison = e.position ? `Livraison (${e.distance} km)` : 'Livraison';
 
     const ancien = document.getElementById('payment-choice-modal');
     if (ancien) ancien.remove();
@@ -594,12 +662,12 @@ async function handleCheckout() {
                 <h3 class="text-lg font-black uppercase text-center mb-4 text-[#333]">Finaliser la commande</h3>
                 <div class="text-sm bg-gray-50 rounded-2xl p-4 mb-4 space-y-2">
                     <div class="flex justify-between"><span>Articles</span><b>${e.sous_total} F</b></div>
-                    <div class="flex justify-between"><span>${libelleLivraison}</span><b>${e.frais} F</b></div>
+                    <div class="flex justify-between"><span>${libelleLivraison}</span><b>${e.position ? e.frais + ' F' : 'prix du livreur'}</b></div>
                     <div class="flex justify-between border-t pt-2 mt-2 text-base"><span class="font-bold">Total</span><b class="text-[#27ae60]">${e.total} F</b></div>
                 </div>
                 <div class="text-[12px] bg-green-50 border border-green-200 rounded-2xl p-4 mb-5 space-y-1 text-left">
                     <p><i class="fas fa-mobile-alt text-green-600 mr-1"></i> <b>Maintenant, en ligne :</b> ${e.a_payer_en_ligne} F (les articles)</p>
-                    <p><i class="fas fa-motorcycle text-green-600 mr-1"></i> <b>Au livreur, en espèces :</b> ${e.livraison_en_especes} F (sa livraison)</p>
+                    <p><i class="fas fa-motorcycle text-green-600 mr-1"></i> <b>Au livreur, en espèces :</b> ${e.position ? e.livraison_en_especes + ' F (sa livraison)' : 'sa livraison, au prix qu\'il fixera'}</p>
                 </div>
                 <button onclick="lancerPaiementMobileMoney()" class="w-full bg-[#27ae60] text-white py-4 rounded-xl font-bold uppercase text-xs mb-3 shadow-lg"><i class="fas fa-mobile-alt mr-2"></i> Payer les articles (${e.a_payer_en_ligne} F)</button>
                 ${(typeof paiementLivraison !== 'undefined' && paiementLivraison && e.paiement_livraison_possible)
@@ -663,6 +731,7 @@ async function finaliserLaCommande(mode, transactionId) {
         lignes: lignesPanier(),
         latitude: positionCourante ? positionCourante.lat : null,
         longitude: positionCourante ? positionCourante.lon : null,
+        repere: positionCourante ? positionCourante.repere : null,
         mode: mode,
         transaction_id: payeEnLigne ? (transactionId || null) : null,
         total_attendu: e.total
@@ -691,7 +760,7 @@ async function finaliserLaCommande(mode, transactionId) {
     let message = `${entete}\n`;
     message += `🆔 Commande : #${rep.id || commandeID}\n`;
     message += `🛒 Articles : ${e.sous_total} F\n`;
-    message += `🛵 Livraison (${e.position ? e.distance + ' km' : 'forfait, sans position'}) : ${e.frais} F — à remettre en espèces au livreur\n`;
+    message += `🛵 Livraison ${e.position ? '(' + e.distance + ' km) : ' + e.frais + ' F' : ': prix fixé par le livreur'} — à remettre en espèces au livreur\n`;
     message += `💰 *TOTAL : ${totalFinal} FCFA*\n\n`;
     message += payeEnLigne ? `📍 Articles payés par Mobile Money (${e.a_payer_en_ligne} F)${rep.a_verifier ? ' (⚠️ paiement à vérifier)' : ''}` : `📍 Articles + livraison à payer en espèces à la livraison`;
 
