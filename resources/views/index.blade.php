@@ -4,7 +4,7 @@
 
 @section('content')
     <main class="flex-grow w-full">
-        <section class="relative h-[60vh] min-h-[400px] bg-black overflow-hidden flex items-center justify-center">
+        <section class="relative h-[34vh] min-h-[260px] bg-black overflow-hidden flex items-center justify-center">
             <div id="hero-carousel" class="absolute inset-0 w-full h-full z-0"></div>
             
             <!-- Flèches de navigation Carrousel -->
@@ -15,10 +15,9 @@
                 <i class="fas fa-chevron-right text-xl"></i>
             </button>
 
-            <div class="relative z-10 text-center px-4 animate-fade-up bg-black/40 mx-3 p-5 sm:p-10 rounded-3xl backdrop-blur-sm border border-white/10">
-                <h1 class="text-3xl sm:text-5xl md:text-7xl font-display text-white mb-6 tracking-wider shadow-black drop-shadow-2xl uppercase font-black">De la ferme à l'assiette</h1>
-                <p class="text-base sm:text-xl text-white mb-6 sm:mb-10 max-w-2xl mx-auto font-medium drop-shadow-md">Produits locaux ultra-frais, viandes préparées sur mesure et livraison rapide à Parakou.</p>
-                <a href="{{ url('produits') }}" class="bg-[#F9A825] text-[#333333] font-bold py-4 px-10 rounded-full text-lg uppercase tracking-wider hover:bg-white hover:text-[#27ae60] transition-all shadow-xl transform hover:scale-105 inline-block">Voir le Catalogue</a>
+            <div class="relative z-10 text-center px-4 py-4 sm:py-6 mx-3 bg-black/50 rounded-3xl backdrop-blur-sm border border-white/10 animate-fade-up">
+                <h1 class="text-2xl sm:text-4xl md:text-5xl font-display text-white font-black drop-shadow-2xl">On prépare après votre commande</h1>
+                <a href="{{ url('produits') }}" class="inline-block mt-3 bg-[#F9A825] text-[#333333] font-bold py-2.5 px-6 rounded-full text-sm uppercase hover:bg-white transition-all">Voir le catalogue</a>
             </div>
         </section>
 
@@ -30,32 +29,29 @@
             </div>
         </div>
 
-        <section class="bg-white border-b border-gray-200 shadow-sm py-6 relative z-20 mt-4 mx-4 md:mx-auto max-w-[1000px] rounded-2xl">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-gray-100">
-                <div class="p-2">
-                    <i class="fas fa-temperature-low text-3xl text-blue-500 mb-2"></i>
-                    <h4 class="font-bold text-[#333333]">100% Ultra-Frais</h4>
-                    <p class="text-xs text-gray-500 mt-1">Zéro congélation, préparé à la commande.</p>
-                </div>
-                <div class="p-2">
-                    <i class="fas fa-shield-alt text-3xl text-green-500 mb-2"></i>
-                    <h4 class="font-bold text-[#333333]">Hygiène Garantie</h4>
-                    <p class="text-xs text-gray-500 mt-1">Traitement rigoureux et sûr.</p>
-                </div>
-                <div class="p-2">
-                    <i class="fas fa-motorcycle text-3xl text-[#F9A825] mb-2"></i>
-                    <h4 class="font-bold text-[#333333]">Livraison Rapide</h4>
-                    <p class="text-xs text-gray-500 mt-1">Directement au bureau ou à domicile.</p>
-                </div>
+        <section class="max-w-[1200px] mx-auto px-4 py-6">
+            <div class="flex gap-3 overflow-x-auto -mx-4 px-4 pb-3 mb-2 sm:justify-center sm:flex-wrap">
+                @foreach($categories as $cat)
+                    <a href="{{ url('produits') }}?categorie={{ urlencode($cat->name) }}" class="shrink-0 whitespace-nowrap bg-white text-gray-600 border border-gray-200 px-5 py-2 rounded-full font-bold text-sm hover:border-[#27ae60] hover:text-[#27ae60]">{{ $cat->name }}</a>
+                @endforeach
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-display text-center text-[#333333] mb-5 sm:mb-8">Nos produits</h2>
+            <div id="home-products-container" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"></div>
+            <div class="text-center mt-8">
+                <a href="{{ url('produits') }}" class="inline-block border-2 border-[#27ae60] text-[#27ae60] font-bold py-3 px-8 rounded-full hover:bg-[#27ae60] hover:text-white transition-colors uppercase">Voir tout le catalogue</a>
             </div>
         </section>
 
-        <section class="max-w-[1200px] mx-auto px-4 py-16">
-            <h2 class="text-4xl font-display text-center text-[#333333] mb-10 tracking-wider">Nos Coups de Cœur ❤️</h2>
-            <div id="home-products-container" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"></div>
-            <div class="text-center mt-12">
-                <a href="{{ url('produits') }}" class="inline-block border-2 border-[#27ae60] text-[#27ae60] font-bold py-3 px-8 rounded-full hover:bg-[#27ae60] hover:text-white transition-colors uppercase tracking-wider">Voir tout le catalogue</a>
-            </div>
+        <section class="max-w-[1000px] mx-auto px-4 pb-4">
+            <h2 class="text-xl sm:text-3xl font-display text-center text-[#333333] mb-4">Comment ça marche</h2>
+            <ol class="grid md:grid-cols-3 gap-3">
+                @foreach([['Vous commandez', 'Choisissez vos produits et le lieu de livraison.'], ['Nous préparons', 'Vos produits sont préparés après votre commande.'], ['Nous livrons', 'Donnez votre code au livreur après réception.']] as $n => [$titre, $texte])
+                    <li class="flex gap-3 items-start bg-white rounded-2xl p-4 shadow-sm">
+                        <span class="w-9 h-9 shrink-0 rounded-full bg-[#27ae60] text-white font-black flex items-center justify-center">{{ $n + 1 }}</span>
+                        <span><b class="block text-[#333333]">{{ $titre }}</b><span class="text-xs text-gray-500">{{ $texte }}</span></span>
+                    </li>
+                @endforeach
+            </ol>
         </section>
     </main>
 

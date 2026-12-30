@@ -11,9 +11,9 @@
 <header class="sticky top-0 z-50 bg-white shadow-md">
     <div class="max-w-[1200px] mx-auto px-4 py-3 flex justify-between items-center">
 
-        <div class="flex items-center gap-4 cursor-pointer" onclick="window.location.href='{{ url('/') }}'">
-            <img src="{{ asset('logo-reussite.png') }}" class="w-16 h-16 object-cover rounded-full border-2 border-[#27ae60]">
-            <div class="hidden sm:flex flex-col justify-center mt-1"><span class="text-3xl xl:text-4xl whitespace-nowrap font-brand text-[#27ae60] leading-none">La Réussite</span><span class="text-[0.65rem] text-[#F9A825] uppercase tracking-[0.25em] font-black pl-1 mt-0.5">Agronomique</span></div>
+        <div class="flex items-center gap-2 sm:gap-4 cursor-pointer min-w-0" onclick="window.location.href='{{ url('/') }}'">
+            <img src="{{ asset('logo-reussite.png') }}" class="w-12 h-12 sm:w-16 sm:h-16 shrink-0 object-cover rounded-full border-2 border-[#27ae60]">
+            <div class="flex flex-col justify-center mt-1"><span class="text-xl sm:text-3xl xl:text-4xl whitespace-nowrap font-brand text-[#27ae60] leading-none">La Réussite</span><span class="text-[0.55rem] sm:text-[0.65rem] text-[#F9A825] uppercase tracking-[0.15em] sm:tracking-[0.25em] font-black pl-1 mt-0.5">Agronomique</span></div>
         </div>
 
         <nav class="hidden lg:flex items-center gap-4 xl:gap-8 font-bold text-sm uppercase">

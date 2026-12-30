@@ -106,7 +106,16 @@ async function chargerProduits() {
             promo: (p.en_promo == 1 && Number(p.pourcentage_promo) > 0) ? { pourcentage: Number(p.pourcentage_promo), nom: p.nom_promo } : null
         }));
 
-        if (allContainer) appliquerFiltres();
+        if (allContainer) {
+            // arrivée depuis un bouton de l'accueil : /produits?categorie=...
+            const demandee = new URLSearchParams(location.search).get('categorie');
+            if (demandee) {
+                changerCategorie(demandee);
+                document.querySelector('.cat-btn.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+            } else {
+                appliquerFiltres();
+            }
+        }
         if (homeContainer) afficherProduits(produitsBase.slice(0, 8), homeContainer);
         
         //  Affichage des promotions
