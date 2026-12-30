@@ -107,7 +107,7 @@ async function chargerProduits() {
         }));
 
         if (allContainer) appliquerFiltres();
-        if (homeContainer) afficherProduits(produitsBase.slice(0, 6), homeContainer);
+        if (homeContainer) afficherProduits(produitsBase.slice(0, 8), homeContainer);
         
         //  Affichage des promotions
         if (promoContainer) {
@@ -182,25 +182,25 @@ function afficherProduits(produits, container) {
             facturationSuffix = `<span class="text-[10px] text-gray-500 font-bold ml-1">(${product.quantite_mesure}${uniteText.includes('unité') ? ' ' + uniteText : uniteText})</span>`;
         }
 
-        let priceHTML = `<div class="flex items-baseline flex-wrap"><span class="text-xl whitespace-nowrap font-bold text-[#27ae60]">${product.prix} FCFA</span>${facturationSuffix}</div>`;
+        let priceHTML = `<div class="flex items-baseline flex-wrap"><span class="text-sm sm:text-lg whitespace-nowrap font-bold text-[#27ae60]">${product.prix} FCFA</span>${facturationSuffix}</div>`;
 
         if (product.en_promo == 1) {
             borderClass = "border-red-500 border-2"; 
             const prixPromo = Math.round(product.prix * (1 - (product.pourcentage_promo / 100)));
             promoBadge = `
                 <div class="absolute top-2 right-2 bg-red-500 text-white font-bold text-xs py-1 px-2 rounded-full z-10">-${product.pourcentage_promo}%</div>
-                <div class="absolute top-2 left-2 bg-[#F9A825] text-white font-bold text-[10px] py-1 px-3 rounded-md z-10 uppercase">${product.nom_promo}</div>
+                <div class="hidden sm:block absolute top-2 left-2 bg-[#F9A825] text-white font-bold text-[10px] py-1 px-3 rounded-md z-10 uppercase">${product.nom_promo}</div>
             `;
             priceHTML = `
                 <div class="flex flex-col">
                     <span class="text-xs line-through text-gray-400">${product.prix} FCFA</span>
-                    <div class="flex items-baseline"><span class="text-xl whitespace-nowrap font-bold text-red-500">${prixPromo} FCFA</span>${facturationSuffix}</div>
+                    <div class="flex items-baseline"><span class="text-sm sm:text-lg whitespace-nowrap font-bold text-red-500">${prixPromo} FCFA</span>${facturationSuffix}</div>
                 </div>
             `;
         }
 
         let btnActionHTML = `
-            <button onclick="openOptionsModal(${product.id})" class="shrink-0 whitespace-nowrap bg-[#27ae60] text-white font-bold py-3 px-5 rounded-xl hover:bg-opacity-90 transition-all shadow-md flex items-center gap-2 text-xs uppercase">
+            <button onclick="openOptionsModal(${product.id})" class="w-full sm:w-auto shrink-0 whitespace-nowrap bg-[#27ae60] text-white font-bold py-2.5 px-4 rounded-xl hover:bg-opacity-90 transition-all shadow-md flex items-center justify-center gap-2 text-xs uppercase">
                 <i class="fas fa-cart-plus"></i> Ajouter
             </button>`;
 
@@ -221,17 +221,17 @@ function afficherProduits(produits, container) {
             <div class="group bg-white rounded-[20px] overflow-hidden flex flex-col shadow-sm hover:shadow-xl transition-all border ${borderClass} animate-fade-up relative w-full h-full">
                 ${promoBadge}
                 ${stockBanner}
-                <div class="h-[220px] w-full bg-gray-50 flex items-center justify-center overflow-hidden">
+                <div class="h-36 sm:h-48 w-full bg-gray-50 flex items-center justify-center overflow-hidden">
                     <img src="${product.image ? '/storage/' + product.image : '/logo-reussite.png'}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-110" referrerpolicy="no-referrer">
                 </div>
-                <div class="p-5 flex flex-col flex-grow">
-                    <div class="flex items-center gap-2 mb-2">
+                <div class="p-3 sm:p-4 flex flex-col flex-grow">
+                    <div class="hidden sm:flex items-center gap-2 mb-2">
                         <i class="fas fa-tag text-[#27ae60] text-[10px]"></i>
                         <span class="text-[10px] font-bold uppercase text-[#27ae60] tracking-widest">${product.categorie}</span>
                     </div>
-                    <h3 class="text-xl font-bold text-[#333333] uppercase mb-1 truncate">${product.nom}</h3>
-                    <p class="text-gray-500 text-xs mb-6 line-clamp-2 italic min-h-[2rem]">${product.description}</p>
-                    <div class="flex flex-wrap justify-between items-end gap-3 mt-auto">
+                    <h3 class="text-sm sm:text-lg font-bold text-[#333333] uppercase mb-1 truncate">${product.nom}</h3>
+                    <p class="hidden sm:block text-gray-500 text-xs mb-3 line-clamp-2 italic min-h-[2rem]">${product.description}</p>
+                    <div class="flex flex-wrap justify-between items-end gap-2 mt-auto">
                         ${priceHTML}
                         ${btnActionHTML}
                     </div>
@@ -453,7 +453,10 @@ function renderPanier() {
                         <p class="text-base font-black text-[#27ae60] uppercase ${termine ? '' : 'animate-pulse'}">${label}</p>
                     </div>
                     ${code}
-                    ${(info && info.facture) ? `<a href="${info.facture}" target="_blank" class="block w-full bg-[#27ae60] text-white py-3 rounded-xl font-bold uppercase text-[11px]"><i class="fas fa-file-invoice mr-2"></i>Télécharger la facture</a>` : ''}
+                    ${(info && info.facture) ? `<div class="flex gap-2">
+                        <a href="${info.facture}" target="_blank" class="flex-1 bg-[#27ae60] text-white py-3 rounded-xl font-bold uppercase text-[11px] text-center"><i class="fas fa-file-invoice mr-2"></i>Voir la facture</a>
+                        <a href="${info.pdf}" aria-label="Télécharger la facture" class="w-12 flex items-center justify-center bg-gray-800 text-white rounded-xl"><i class="fas fa-download"></i></a>
+                    </div>` : ''}
                     ${annuler}
                 </div>`;
         }

@@ -93,7 +93,7 @@
                 const html = await r.text();
                 const tmp = document.createElement('div'); tmp.innerHTML = html;
                 const nouveaux = Array.from(tmp.querySelectorAll('[data-id]')).map(e => e.dataset.id + ':' + e.dataset.status);
-                const nouvelleCourse = Array.from(tmp.querySelectorAll('[data-status="Assignée"]')).some(e => !connus.includes(e.dataset.id + ':Assignée'));
+                const nouvelleCourse = Array.from(tmp.querySelectorAll('[data-status="En recherche de livreur"]')).some(e => !connus.includes(e.dataset.id + ':En recherche de livreur'));
                 if (nouveaux.join('|') !== connus.join('|')) {
                     zone.innerHTML = tmp.innerHTML;
                     if (window.initCartesMissions) window.initCartesMissions();

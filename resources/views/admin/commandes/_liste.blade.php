@@ -13,7 +13,8 @@
         </tr>
     </thead>
     @forelse($commandes as $c)
-        <tbody data-id="{{ $c->id }}" data-status="{{ $c->status }}">
+        @php $sansLivreur = $c->status === S::PROPOSEE && $c->updated_at->lte(now()->subMinutes(S::DELAI_ALERTE)); @endphp
+        <tbody data-id="{{ $c->id }}" data-status="{{ $c->status }}{{ $sansLivreur ? ' ⚠' : '' }}">
             <tr class="border-b align-top {{ $c->status === S::EN_ATTENTE ? 'bg-orange-50' : '' }}">
                 <td class="py-4 pr-3 font-bold">#{{ $c->id }}<br><span class="text-[10px] text-gray-400 font-normal">{{ $c->created_at->format('d/m H:i') }}</span></td>
                 <td class="py-4 pr-3">
@@ -42,7 +43,9 @@
                         <span class="text-[10px] text-orange-500">Articles à encaisser en espèces</span>
                     @endif
                 </td>
-                <td class="py-4 pr-3 text-xs font-bold uppercase">{{ $c->status }}</td>
+                <td class="py-4 pr-3 text-xs font-bold uppercase">{{ $c->status }}
+                    @if($sansLivreur)<br><span class="text-red-600">⚠ Aucun livreur depuis {{ S::DELAI_ALERTE }} min : appelez-en un</span>@endif
+                </td>
                 <td class="py-4 pr-3 text-xs">{{ $c->livreur?->name ?? '—' }}</td>
                 <td class="py-4 pr-3 font-mono text-xs">{{ $c->code_confirmation }}</td>
                 <td class="py-4">
@@ -67,15 +70,9 @@
                         <a href="https://wa.me/{{ $tel }}?text={{ rawurlencode($texte) }}" target="_blank" rel="noopener" class="inline-block mb-2 bg-[#25D366] text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fab fa-whatsapp mr-1"></i>Facture</a>
                     @endif
                     @if(in_array($c->status, [S::PREPARATION, S::ASSIGNEE], true))
-                        <form method="POST" action="{{ route('admin.commandes.assigner', $c->id) }}" class="flex gap-2 mb-2">
+                        <form method="POST" action="{{ route('admin.commandes.envoyer', $c->id) }}" class="mb-2">
                             @csrf
-                            <select name="livreur_id" required class="border rounded-lg p-2 text-xs">
-                                <option value="">Livreur…</option>
-                                @foreach($livreurs as $l)
-                                    <option value="{{ $l->id }}" @selected($c->livreur_id === $l->id)>{{ $l->name }}</option>
-                                @endforeach
-                            </select>
-                            <button type="submit" class="bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg">{{ $c->livreur_id ? 'Réassigner' : 'Assigner' }}</button>
+                            <button type="submit" class="bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fas fa-motorcycle mr-1"></i>Envoyer aux livreurs</button>
                         </form>
                     @endif
                 </td>

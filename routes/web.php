@@ -82,7 +82,6 @@ Route::post('/livreur/position', [LivreurController::class, 'position'])->middle
 
 Route::middleware('livreur.actif')->prefix('livreur/missions')->name('livreur.')->group(function () {
     Route::post('/{commande}/accepter', [LivreurController::class, 'accepter'])->name('accepter');
-    Route::post('/{commande}/refuser', [LivreurController::class, 'refuser'])->name('refuser');
     Route::post('/{commande}/boutique', [LivreurController::class, 'arriveBoutique'])->name('boutique');
     Route::post('/{commande}/recue', [LivreurController::class, 'commandeRecue'])->name('recue');
     Route::post('/{commande}/finaliser', [LivreurController::class, 'finaliserLivraison'])->name('finaliser');
@@ -115,7 +114,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/commandes', [AdminCommandeController::class, 'index'])->name('commandes.index');
     Route::get('/commandes/liste', [AdminCommandeController::class, 'liste'])->name('commandes.liste');
     Route::post('/commandes/{commande}/paiement', [AdminCommandeController::class, 'confirmerPaiement'])->name('commandes.paiement');
-    Route::post('/commandes/{commande}/assigner', [AdminCommandeController::class, 'assigner'])->name('commandes.assigner');
+    Route::post('/commandes/{commande}/envoyer', [AdminCommandeController::class, 'envoyer'])->name('commandes.envoyer');
     Route::post('/commandes/{commande}/preparer', [AdminCommandeController::class, 'preparer'])->name('commandes.preparer');
 
     // Produits
@@ -162,3 +161,20 @@ Route::get('/facture/{commande}', function (\App\Models\Commande $commande) {
 
     return view('client.facture', ['c' => $commande->load('user')]);
 })->middleware('signed:relative')->name('facture');
+
+Route::get('/facture/{commande}/pdf', function (\App\Models\Commande $commande) {
+    abort_unless($commande->lienFacture(), 404);
+    if (!class_exists(\Dompdf\Dompdf::class)) {
+        return redirect($commande->lienFacture()); // bibliothèque absente : page imprimable
+    }
+
+    $pdf = new \Dompdf\Dompdf();
+    $pdf->loadHtml(view('client.facture_pdf', ['c' => $commande->load('user')])->render(), 'UTF-8');
+    $pdf->setPaper('A5');
+    $pdf->render();
+
+    return response($pdf->output(), 200, [
+        'Content-Type' => 'application/pdf',
+        'Content-Disposition' => 'attachment; filename="facture-'.$commande->id.'.pdf"',
+    ]);
+})->middleware(['signed:relative', 'throttle:30,1'])->name('facture.pdf');

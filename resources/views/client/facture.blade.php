@@ -51,6 +51,6 @@ button{display:block;width:100%;max-width:420px;margin:12px auto;background:#333
         <div class="code">Code de réception<b>{{ $c->code_confirmation }}</b><small>Donnez-le au livreur <strong>seulement après</strong> avoir reçu votre colis.</small></div>
     @endif
 </div>
-<button type="button" onclick="window.print()">⬇️ Télécharger (PDF) / Imprimer</button>
+<a href="{{ $c->lienPdf() }}" style="display:block;max-width:420px;margin:12px auto;background:#333;color:#fff;border-radius:12px;padding:14px;font-weight:700;text-align:center;text-decoration:none">⬇️ Télécharger le PDF</a>
 </body>
 </html>

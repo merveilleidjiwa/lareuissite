@@ -39,6 +39,13 @@ class Commande extends Model
         return $this->mode_paiement === 'mobile_money' && !$this->paye && $this->status !== 'Annulée';
     }
 
+    public function lienPdf(): ?string
+    {
+        return $this->lienFacture()
+            ? \Illuminate\Support\Facades\URL::signedRoute('facture.pdf', ['commande' => $this->id], null, false)
+            : null;
+    }
+
     /** Lien signé vers la facture : disponible dès que la commande n'est plus annulable. */
     public function lienFacture(): ?string
     {

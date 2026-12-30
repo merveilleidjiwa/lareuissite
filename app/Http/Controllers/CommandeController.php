@@ -163,6 +163,7 @@ class CommandeController extends Controller
                 'total' => (int) $c->total_amount,
                 'annulable' => in_array($c->status, StatutCommande::ANNULABLE, true),
                 'facture' => $c->lienFacture(),
+                'pdf' => $c->lienPdf(),
             ]);
 
         return response()->json(['commandes' => $commandes]);

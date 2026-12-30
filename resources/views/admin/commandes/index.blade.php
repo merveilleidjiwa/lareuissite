@@ -16,6 +16,8 @@
         const etat = () => { const m = {}; zone.querySelectorAll('tbody[data-id]').forEach(e => m[e.dataset.id] = e.dataset.status); return m; };
         let connus = etat();
         if (window.proposerNotifications) window.proposerNotifications();
+        const alerter = (id) => notifier('⚠️ Aucun livreur pour la commande #' + id, { type: 'urgent' });
+        Object.entries(connus).filter(([, s]) => s.endsWith('⚠')).forEach(([id]) => alerter(id));
 
         setInterval(async () => {
             // pas de remplacement pendant que l'admin choisit un livreur
@@ -32,6 +34,7 @@
                 let nouvelles = 0, changements = [];
                 for (const id in nouveau) {
                     if (!(id in connus)) nouvelles++;
+                    else if (connus[id] !== nouveau[id] && nouveau[id].endsWith('⚠')) alerter(id);
                     else if (connus[id] !== nouveau[id]) changements.push('#' + id + ' → ' + nouveau[id]);
                 }
                 if (JSON.stringify(nouveau) !== JSON.stringify(connus)) {

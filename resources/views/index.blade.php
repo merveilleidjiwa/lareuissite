@@ -23,15 +23,14 @@
         </section>
 
         <!-- Accès livreur -->
-        <div class="w-full bg-[#27ae60] pt-5 pb-10 px-4 shadow-md text-white text-center">
-            <p class="font-black uppercase tracking-wider text-sm mb-3"><i class="fas fa-motorcycle mr-2"></i>Livrez avec La Réussite</p>
-            <div class="flex flex-col sm:flex-row justify-center gap-3 max-w-xl mx-auto">
-                <a href="{{ route('postuler_livreur') }}" class="flex-1 bg-[#F9A825] text-[#333333] font-black uppercase text-sm py-4 rounded-full shadow-lg">Devenir livreur</a>
-                <a href="{{ route('livreur.login') }}" class="flex-1 bg-white text-[#27ae60] font-black uppercase text-sm py-4 rounded-full shadow-lg">Espace livreur <i class="fas fa-sign-in-alt ml-1"></i></a>
+        <div class="w-full bg-[#27ae60] text-white shadow-md">
+            <div class="max-w-[1200px] mx-auto flex justify-between items-center gap-3 px-4 font-bold text-base sm:text-lg">
+                <a href="{{ route('postuler_livreur') }}" class="py-4 whitespace-nowrap"><i class="fas fa-motorcycle mr-2"></i>Devenir livreur</a>
+                <a href="{{ route('livreur.login') }}" class="py-4 whitespace-nowrap">Espace livreur<i class="fas fa-sign-in-alt ml-2"></i></a>
             </div>
         </div>
 
-        <section class="bg-white border-b border-gray-200 shadow-sm py-6 relative z-20 -mt-6 mx-4 md:mx-auto max-w-[1000px] rounded-2xl">
+        <section class="bg-white border-b border-gray-200 shadow-sm py-6 relative z-20 mt-4 mx-4 md:mx-auto max-w-[1000px] rounded-2xl">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-gray-100">
                 <div class="p-2">
                     <i class="fas fa-temperature-low text-3xl text-blue-500 mb-2"></i>
@@ -53,7 +52,7 @@
 
         <section class="max-w-[1200px] mx-auto px-4 py-16">
             <h2 class="text-4xl font-display text-center text-[#333333] mb-10 tracking-wider">Nos Coups de Cœur ❤️</h2>
-            <div id="home-products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10"></div>
+            <div id="home-products-container" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"></div>
             <div class="text-center mt-12">
                 <a href="{{ url('produits') }}" class="inline-block border-2 border-[#27ae60] text-[#27ae60] font-bold py-3 px-8 rounded-full hover:bg-[#27ae60] hover:text-white transition-colors uppercase tracking-wider">Voir tout le catalogue</a>
             </div>

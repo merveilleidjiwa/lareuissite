@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\DB;
 use App\Models\Commande;
 use App\Models\Livreur;
 use App\Support\Acces;
@@ -120,6 +121,16 @@ class LivreurController extends Controller
             ->get();
     }
 
+    /** Courses proposées : seulement à un livreur en service et sans course en cours. */
+    private function offresPour(Livreur $livreur, $missions)
+    {
+        if (!$livreur->isActif() || !$livreur->disponible || $missions->isNotEmpty()) {
+            return collect();
+        }
+
+        return Commande::where('status', StatutCommande::PROPOSEE)->orderBy('updated_at')->get();
+    }
+
     /** Rémunération du livreur = frais de livraison des courses terminées. */
     private function gains(Livreur $livreur): array
     {
@@ -141,7 +152,9 @@ class LivreurController extends Controller
         $missions = $this->missionsDe($livreur);
         $gains = $this->gains($livreur);
 
-        return view('client.dashboard.livreur', compact('isActive', 'livreur', 'missions', 'gains'));
+        $offres = $this->offresPour($livreur, $missions);
+
+        return view('client.dashboard.livreur', compact('isActive', 'livreur', 'missions', 'gains', 'offres'));
     }
 
     /** Position GPS envoyée régulièrement par le téléphone du livreur pendant une course. */
@@ -170,7 +183,9 @@ class LivreurController extends Controller
         $missions = $this->missionsDe($livreur);
         $gains = $this->gains($livreur);
 
-        return view('client.dashboard._missions', compact('missions', 'gains'));
+        $offres = $this->offresPour($livreur, $missions);
+
+        return view('client.dashboard._missions', compact('missions', 'gains', 'offres'));
     }
 
     /** Fait passer une mission d'un statut à l'autre, si elle appartient bien à ce livreur. */
@@ -187,15 +202,29 @@ class LivreurController extends Controller
         return redirect()->route('livreur');
     }
 
+    /** Premier arrivé, premier servi ; une seule course à la fois. */
     public function accepter(Commande $commande)
     {
-        return $this->transition($commande, [StatutCommande::ASSIGNEE], StatutCommande::VERS_BOUTIQUE, ['accepte_at' => now()]);
-    }
+        $message = DB::transaction(function () use ($commande) {
+            // verrou sur le livreur : deux clics simultanés ne donnent pas deux courses
+            $livreur = Livreur::whereKey(Acces::id('livreur'))->lockForUpdate()->firstOrFail();
 
-    public function refuser(Commande $commande)
-    {
-        // La course retourne à l'admin, qui peut la réassigner.
-        return $this->transition($commande, [StatutCommande::ASSIGNEE], StatutCommande::PREPARATION, ['livreur_id' => null]);
+            if (!$livreur->isActif() || !$livreur->disponible) {
+                return 'Passez en service pour accepter une course.';
+            }
+            if (Commande::where('livreur_id', $livreur->id)->whereIn('status', StatutCommande::MISSION)->exists()) {
+                return 'Terminez votre course avant d\'en accepter une autre.';
+            }
+
+            $prise = Commande::whereKey($commande->id)->where('status', StatutCommande::PROPOSEE)->whereNull('livreur_id')
+                ->update(['livreur_id' => $livreur->id, 'status' => StatutCommande::VERS_BOUTIQUE, 'accepte_at' => now()]);
+
+            return $prise ? null : 'Trop tard : un autre livreur a pris cette course.';
+        });
+
+        return $message
+            ? redirect()->route('livreur')->with('error', $message)
+            : redirect()->route('livreur');
     }
 
     public function arriveBoutique(Commande $commande)

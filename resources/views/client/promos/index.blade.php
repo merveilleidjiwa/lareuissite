@@ -10,7 +10,7 @@
     <main class="flex-grow w-full max-w-[1200px] mx-auto px-4 py-24">
         <h1 class="text-6xl font-display text-center text-[#d84315] mb-4 tracking-wider animate-fade-up">Offres Spéciales</h1>
         <p class="text-center text-gray-600 mb-16 text-xl animate-fade-up" style="animation-delay: 0.2s;">Profitez de nos réductions exclusives pour le Ramadan et Pâques !</p>
-        <div id="promo-products-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10"></div>
+        <div id="promo-products-container" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"></div>
     </main>
     
 @endsection

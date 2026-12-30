@@ -9,6 +9,18 @@
     </div>
 </div>
 
+@foreach($offres as $o)
+    <div class="bg-gray-800 p-6 rounded-[30px] border-l-4 border-orange-400 shadow-2xl" data-id="{{ $o->id }}" data-status="{{ $o->status }}">
+        <p class="text-[10px] text-orange-400 uppercase font-bold">Nouvelle course #{{ $o->id }} — premier arrivé, premier servi</p>
+        <h2 class="text-base font-black text-white break-words mt-1">{{ $o->shipping_address }}</h2>
+        <p class="text-sm text-gray-300 mt-1">Votre gain : <b class="text-[#27ae60]">{{ $o->frais_livraison ? number_format($o->frais_livraison, 0, '.', ' ').' F' : 'à fixer sur place' }}</b></p>
+        <form method="POST" action="{{ route('livreur.accepter', $o->id) }}" class="mt-4">
+            @csrf
+            <button type="submit" class="w-full bg-[#27ae60] py-4 rounded-2xl font-black uppercase text-sm shadow-lg">Accepter</button>
+        </form>
+    </div>
+@endforeach
+
 @forelse($missions as $m)
     <div class="bg-gray-800 p-6 rounded-[30px] border-l-4 border-[#27ae60] shadow-2xl" data-id="{{ $m->id }}" data-status="{{ $m->status }}">
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-4 gap-4">
@@ -38,15 +50,13 @@
         </div>
 
         <div class="bg-black/20 rounded-2xl px-4 py-2 mb-4 text-[11px] font-bold uppercase text-[#27ae60]">
-            @if($m->status === S::ASSIGNEE) Nouvelle course — à accepter
-            @elseif($m->status === S::VERS_BOUTIQUE) Étape 1/3 · En route vers la boutique
+            @if($m->status === S::VERS_BOUTIQUE) Étape 1/3 · En route vers la boutique
             @elseif($m->status === S::A_LA_BOUTIQUE) Étape 2/3 · À la boutique — récupérez la commande
             @else Étape 3/3 · En route vers le client
             @endif
         </div>
 
-        @if($m->status !== S::ASSIGNEE)
-            <div class="mb-4">
+        <div class="mb-4">
                 <div class="carte-mission rounded-2xl overflow-hidden border border-gray-700 h-56 bg-gray-900" data-id="{{ $m->id }}" data-statut="{{ $m->status }}"
                      data-boutique-lat="{{ T::BOUTIQUE_LAT }}" data-boutique-lon="{{ T::BOUTIQUE_LON }}"
                      @if($m->latitude && $m->longitude) data-client-lat="{{ $m->latitude }}" data-client-lon="{{ $m->longitude }}" @endif></div>
@@ -57,20 +67,8 @@
                     @endif
                 </div>
             </div>
-        @endif
 
-        @if($m->status === S::ASSIGNEE)
-            <div class="grid grid-cols-2 gap-3">
-                <form method="POST" action="{{ route('livreur.refuser', $m->id) }}" onsubmit="return confirm('Refuser cette course ?');">
-                    @csrf
-                    <button type="submit" class="w-full bg-gray-700 py-4 rounded-2xl font-bold uppercase text-xs">Refuser</button>
-                </form>
-                <form method="POST" action="{{ route('livreur.accepter', $m->id) }}">
-                    @csrf
-                    <button type="submit" class="w-full bg-[#27ae60] py-4 rounded-2xl font-black uppercase text-xs shadow-lg">Accepter</button>
-                </form>
-            </div>
-        @elseif($m->status === S::VERS_BOUTIQUE)
+        @if($m->status === S::VERS_BOUTIQUE)
             <form method="POST" action="{{ route('livreur.boutique', $m->id) }}">
                 @csrf
                 <button type="submit" class="w-full bg-[#27ae60] py-4 rounded-2xl font-black uppercase text-sm shadow-lg"><i class="fas fa-store mr-2"></i> Je suis arrivé à la boutique</button>
@@ -89,10 +87,12 @@
         @endif
     </div>
 @empty
+    @if($offres->isEmpty())
     <div class="text-center py-16 opacity-30">
         <i class="fas fa-motorcycle text-6xl mb-4"></i>
         <p class="uppercase font-bold text-xs tracking-widest">Aucune mission en cours</p>
     </div>
+    @endif
 @endforelse
 
 @if($gains['dernieres']->count())

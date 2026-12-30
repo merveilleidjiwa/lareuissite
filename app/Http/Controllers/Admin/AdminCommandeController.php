@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use App\Models\Livreur;
 use App\Support\StatutCommande;
-use Illuminate\Http\Request;
 
 class AdminCommandeController extends Controller
 {
@@ -14,7 +13,6 @@ class AdminCommandeController extends Controller
     {
         return [
             'commandes' => Commande::with(['user', 'livreur'])->latest()->get(),
-            'livreurs' => Livreur::where('statut', 'actif')->where('disponible', true)->orderBy('name')->get(),
         ];
     }
 
@@ -29,29 +27,24 @@ class AdminCommandeController extends Controller
         return view('admin.commandes._liste', $this->donnees());
     }
 
-    public function assigner(Request $request, Commande $commande)
+    /** La commande est proposée à tous les livreurs : le premier qui accepte la prend. */
+    public function envoyer(Commande $commande)
     {
-        $request->validate(['livreur_id' => 'required|exists:livreurs,id']);
-
-        if (!in_array($commande->status, [StatutCommande::PREPARATION, StatutCommande::ASSIGNEE], true)) {
-            return back()->with('error', 'Cette commande ne peut plus être (ré)assignée : elle est '.mb_strtolower($commande->status).'.');
-        }
-
         if ($commande->paiementAVerifier()) {
-            return back()->with('error', 'Paiement Mobile Money non vérifié : confirmez-le d\'abord (bouton « Confirmer le paiement »).');
+            return back()->with('error', 'Paiement Mobile Money non vérifié : confirmez-le d\'abord.');
         }
 
-        $livreur = Livreur::findOrFail($request->livreur_id);
-        if ($livreur->statut !== 'actif') {
-            return back()->with('error', 'Ce livreur n\'est pas actif.');
-        }
-        if (!$livreur->disponible) {
-            return back()->with('error', 'Ce livreur s\'est mis hors service.');
+        $ok = Commande::whereKey($commande->id)
+            ->whereIn('status', [StatutCommande::PREPARATION, StatutCommande::ASSIGNEE])
+            ->update(['status' => StatutCommande::PROPOSEE, 'livreur_id' => null]);
+
+        if (!$ok) {
+            return back()->with('error', 'Impossible : la commande a changé.');
         }
 
-        $commande->update(['livreur_id' => $livreur->id, 'status' => StatutCommande::ASSIGNEE]);
-
-        return back()->with('success', "Commande #{$commande->id} assignée à {$livreur->name}.");
+        return Livreur::where('statut', 'actif')->where('disponible', true)->exists()
+            ? back()->with('success', "Commande #{$commande->id} envoyée aux livreurs.")
+            : back()->with('error', "Commande #{$commande->id} envoyée, mais aucun livreur n'est en service.");
     }
 
     /** Confirmation manuelle après contrôle dans le tableau de bord Kkiapay. */
