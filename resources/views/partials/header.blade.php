@@ -6,6 +6,7 @@
     var isConnected = {{ $roleVisible ? 'true' : 'false' }};
     var userInitial = "{{ strtoupper(mb_substr($nomVisible, 0, 1)) }}";
     var userRole = "{{ $roleVisible }}";
+    var clientId = @json(\App\Support\Acces::connecte('client') ? \App\Support\Acces::id('client') : null);
     var paiementLivraison = {{ config('livraison.paiement_a_la_livraison') ? 'true' : 'false' }};
 </script>
 <header class="sticky top-0 z-50 bg-white shadow-md">

@@ -407,6 +407,19 @@ function closeCart() { document.getElementById('cart-modal').classList.add('hidd
 /* ==========================================================
    9. INTERFACE DU PANIER ET SUIVI DE COMMANDE
    ========================================================== */
+/* La commande suivie appartient à un compte : rien ne s'affiche si ce client n'est pas connecté. */
+function clientConnecte() { return (typeof clientId !== 'undefined') ? clientId : null; }
+
+function oublierCommandeActive() {
+    ['commande_active_id', 'commande_active_statut', 'commande_active_info', 'commande_active_client']
+        .forEach(cle => localStorage.removeItem(cle));
+}
+
+function idCommandeVisible() {
+    const c = clientConnecte();
+    return (c && localStorage.getItem('commande_active_client') === String(c)) ? localStorage.getItem('commande_active_id') : null;
+}
+
 function infoCommandeActive() {
     try { return JSON.parse(localStorage.getItem('commande_active_info')) || null; } catch (e) { return null; }
 }
@@ -415,7 +428,7 @@ function renderPanier() {
     const container = document.getElementById('cart-items');
     const badge = document.getElementById('cart-count');
     const checkoutArea = document.getElementById('checkout-area');
-    const idEnCours = localStorage.getItem('commande_active_id');
+    const idEnCours = idCommandeVisible();
     const statutActuel = localStorage.getItem('commande_active_statut') || 'En attente';
     const info = infoCommandeActive();
 
@@ -777,6 +790,7 @@ async function finaliserLaCommande(mode, transactionId) {
     if (enregistree) {
         localStorage.setItem('commande_active_id', commandeID);
         localStorage.setItem('commande_active_statut', 'En attente');
+        localStorage.setItem('commande_active_client', String(clientConnecte()));
         localStorage.removeItem('commande_active_info');
     }
 
@@ -833,7 +847,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function suivreCommande() {
-    if (typeof userRole === 'undefined' || userRole !== 'client') return;
+    if (!clientConnecte()) return;
     const ref = localStorage.getItem('commande_active_id');
     if (!ref) return;
     try {
@@ -841,11 +855,17 @@ async function suivreCommande() {
         if (!res.ok) return;
         const data = await res.json();
         const cmd = (data.commandes || []).find(c => c.reference === ref);
-        if (!cmd) return;
+        if (!cmd) { // commande d'un autre compte resté sur cet appareil
+            oublierCommandeActive();
+            renderPanier();
+            return;
+        }
+        const nouveauProprietaire = localStorage.getItem('commande_active_client') !== String(clientConnecte());
+        localStorage.setItem('commande_active_client', String(clientConnecte()));
 
         const avant = localStorage.getItem('commande_active_info');
         const apres = JSON.stringify(cmd);
-        if (avant === apres) return;
+        if (avant === apres && !nouveauProprietaire) return;
 
         const ancienStatut = localStorage.getItem('commande_active_statut');
         localStorage.setItem('commande_active_info', apres);
