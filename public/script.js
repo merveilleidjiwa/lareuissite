@@ -100,6 +100,7 @@ async function chargerProduits() {
         if (!response.ok) throw new Error("Fichier produits.json introuvable");
         const data = await response.json();
 
+        data.forEach(p => { p.prix = Number(p.prix); }); // « 100.00 » → 100
         produitsBase = data.filter(p => p.valide === true || p.valide === undefined).map(p => ({
             ...p,
             // même règle que le serveur : promotion = en_promo + pourcentage_promo
@@ -216,9 +217,7 @@ function afficherProduits(produits, container) {
         let stockBanner = "";
         if (product.en_stock == 0 || product.en_stock === false) {
             stockBanner = `
-                <div class="absolute top-5 -left-10 bg-red-600 text-white font-bold text-xs py-2 px-10 w-48 text-center -rotate-45 z-20 shadow-lg border border-red-800 uppercase tracking-widest">
-                    Rupture de stock
-                </div>
+                <div class="absolute top-2 left-2 bg-red-600 text-white font-bold text-[10px] px-2 py-1 rounded-full z-20 uppercase">Rupture</div>
             `;
             btnActionHTML = `
             <button onclick="openStockModal(${product.id})" class="bg-gray-400 text-white font-bold py-3 px-4 rounded-xl hover:bg-gray-500 transition-all shadow-md flex items-center gap-2 text-[10px] uppercase text-center w-full justify-center">

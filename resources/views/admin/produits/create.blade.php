@@ -66,7 +66,7 @@
 
     <div class="space-y-6">
         <section class="bg-white p-8 rounded-[24px] shadow-lg">
-            @include('partials.image-upload', ['name' => 'image', 'label' => 'Photo du produit', 'required' => true])
+            @include('partials.image-upload', ['hint' => 'Taille conseillée : carrée, 800 × 800 px, produit au centre.', 'name' => 'image', 'label' => 'Photo du produit', 'required' => true])
         </section>
         <div class="flex gap-3">
             <a href="{{ route('admin.produits.index') }}" class="px-6 py-4 rounded-xl bg-white text-gray-500 font-bold text-xs uppercase shadow">Annuler</a>

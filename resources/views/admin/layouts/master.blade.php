@@ -7,6 +7,8 @@
     <script src="/tailwind.js"></script>
     <script>tailwind.config = { theme: { extend: { colors: { brand: { green: '#27ae60', dark: '#1d3b2a', light: '#f4fbf7', orange: '#F9A825' } } } } }</script>
     <link rel="stylesheet" href="/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap">
+    <style>.font-brand { font-family: 'Grand Hotel', cursive; }</style>
     @stack('head')
 </head>
 <body class="bg-brand-light min-h-screen">
@@ -16,11 +18,9 @@
         <main class="flex-1 min-w-0 p-6">
             <div class="flex items-center justify-between flex-wrap gap-4 mb-6">
                 <h1 class="text-2xl font-bold text-gray-800">@yield('title')</h1>
-                <div class="flex items-center gap-4">
-                    <a href="{{ route('admin.profil') }}" class="text-sm font-bold text-gray-600 hover:text-brand-green"><i class="fas fa-user-circle"></i> {{ \App\Support\Acces::nom('admin') }}</a>
-                    <a href="{{ url('/') }}" class="text-sm font-bold text-brand-orange hover:underline">
-                        <i class="fas fa-arrow-left"></i> Retour au site
-                    </a>
+                <div class="hidden md:flex items-center gap-2 text-xl text-gray-600">
+                    <a href="{{ url('/') }}" class="w-10 h-10 flex items-center justify-center rounded-full bg-white shadow hover:text-brand-green" aria-label="Accueil du site" title="Accueil du site"><i class="fas fa-house"></i></a>
+                    <a href="{{ route('admin.profil') }}" class="w-10 h-10 flex items-center justify-center rounded-full bg-white shadow hover:text-brand-green" aria-label="Mon profil" title="{{ \App\Support\Acces::nom('admin') }}"><i class="fas fa-circle-user"></i></a>
                 </div>
             </div>
 

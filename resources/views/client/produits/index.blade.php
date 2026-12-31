@@ -10,7 +10,7 @@
                 <i class="fas fa-search absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></i>
             </div>
 
-            <div class="flex flex-nowrap sm:flex-wrap sm:justify-center gap-3 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-2" id="category-filters">
+            <div class="flex flex-nowrap sm:flex-wrap sm:justify-center gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 sm:mx-0 sm:px-0 pb-2" id="category-filters">
                 <button onclick="changerCategorie('Tout')" class="cat-btn shrink-0 whitespace-nowrap active bg-[#27ae60] text-white px-5 py-2 rounded-full font-bold text-sm shadow-md">Tout</button>
                 @if(isset($categories))
                     @foreach($categories as $cat)

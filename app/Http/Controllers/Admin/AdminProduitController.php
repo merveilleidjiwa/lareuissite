@@ -204,10 +204,16 @@ class AdminProduitController extends Controller
 
     public function ajouterSlide(Request $request)
     {
-        $request->validate(['image' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120']);
+        $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'image_mobile' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+        ]);
 
         $slide = Slide::create(['image' => '', 'statut' => 'actif']);
         $slide->update(['image' => $request->file('image')->store("slides/{$slide->id}", 'public')]);
+        if ($request->hasFile('image_mobile')) {
+            $request->file('image_mobile')->store("slides/{$slide->id}/mobile", 'public');
+        }
 
         return redirect()->route('admin.slides.index')->with('success', 'Slide ajouté avec succès !');
     }
@@ -224,6 +230,7 @@ class AdminProduitController extends Controller
         if ($slide->image) {
             Storage::disk('public')->delete($slide->image);
         }
+        Storage::disk('public')->deleteDirectory("slides/{$slide->id}/mobile");
         $slide->delete();
 
         return redirect()->back()->with('success', 'Slide supprimé !');

@@ -59,8 +59,8 @@
         </button>
 
         {{-- Menu téléphone et tablette --}}
-        <details class="lg:hidden">
-            <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer p-2" aria-label="Menu"><i class="fas fa-bars text-3xl"></i></summary>
+        <details class="group lg:hidden">
+            <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer p-2" aria-label="Menu"><i class="fas fa-bars text-3xl group-open:!hidden"></i><i class="fas fa-xmark text-3xl !hidden group-open:!inline-block w-7 text-center"></i></summary>
             <div class="absolute left-0 right-0 top-full bg-white shadow-xl px-6 pb-4 font-bold text-sm uppercase max-h-[75vh] overflow-y-auto">
                 <a href="{{ url('/') }}" class="block py-3 border-b border-gray-100">Accueil</a>
                 <a href="{{ url('produits') }}" class="block py-3 border-b border-gray-100">Produits</a>

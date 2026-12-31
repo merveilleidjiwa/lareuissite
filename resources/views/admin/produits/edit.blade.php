@@ -80,7 +80,7 @@
                 </label>
             </div>
 
-            @include('partials.image-upload', ['name' => 'image', 'label' => 'Photo du produit (laisser vide pour la conserver)', 'actuelle' => $produit->image ? asset('storage/'.$produit->image) : null])
+            @include('partials.image-upload', ['hint' => 'Taille conseillée : carrée, 800 × 800 px, produit au centre.', 'name' => 'image', 'label' => 'Photo du produit (laisser vide pour la conserver)', 'actuelle' => $produit->image ? asset('storage/'.$produit->image) : null])
 
             <div class="flex gap-3 pt-2">
                 <a href="{{ route('admin.produits.index') }}" class="px-6 py-3 rounded-xl bg-gray-100 text-gray-600 font-bold text-xs uppercase">Annuler</a>

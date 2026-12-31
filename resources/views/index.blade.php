@@ -30,7 +30,7 @@
         </div>
 
         <section class="max-w-[1200px] mx-auto px-4 py-6">
-            <div class="flex gap-3 overflow-x-auto -mx-4 px-4 pb-3 mb-2 sm:justify-center sm:flex-wrap">
+            <div class="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 pb-3 mb-2 sm:justify-center sm:flex-wrap">
                 @foreach($categories as $cat)
                     <a href="{{ url('produits') }}?categorie={{ urlencode($cat->name) }}" class="shrink-0 whitespace-nowrap bg-white text-gray-600 border border-gray-200 px-5 py-2 rounded-full font-bold text-sm hover:border-[#27ae60] hover:text-[#27ae60]">{{ $cat->name }}</a>
                 @endforeach
@@ -60,22 +60,25 @@
         const carouselImages = [
             @if(isset($slides) && count($slides) > 0)
                 @foreach($slides as $slide)
-                    "{{ asset('storage/'.$slide->image) }}",
+                    { pc: "{{ asset('storage/'.$slide->image) }}", tel: @json($slide->imageMobile() ? asset('storage/'.$slide->imageMobile()) : null) },
                 @endforeach
             @else
-                "/hero1.jpg", "/hero2.jpg", "/hero3.jpg", "/hero4.jpg", "/hero5.jpg"
+                ...["/hero1.jpg", "/hero2.jpg", "/hero3.jpg", "/hero4.jpg", "/hero5.jpg"].map(pc => ({ pc, tel: null }))
             @endif
         ];
         const carousel = document.getElementById('hero-carousel');
         const dotsContainer = document.getElementById('carousel-dots');
         
         carouselImages.forEach((img, i) => {
+            // le navigateur ne télécharge que l'image adaptée à l'écran
+            const source = img.tel ? `<source media="(max-width: 640px)" srcset="${img.tel}">` : '';
+            const image = (classes) => `<picture>${source}<img src="${img.pc}" alt="" class="absolute inset-0 w-full h-full ${classes}"></picture>`;
             const opacityClass = i === 0 ? 'opacity-100' : 'opacity-0';
             
             const slideHTML = `
                 <div id="slide-${i}" class="absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out ${opacityClass}">
-                    <img src="${img}" class="absolute inset-0 w-full h-full object-cover blur-3xl opacity-50 scale-110">
-                    <img src="${img}" class="absolute inset-0 w-full h-full object-contain drop-shadow-2xl">
+                    ${image('object-cover blur-3xl opacity-50 scale-110')}
+                    ${image('object-contain drop-shadow-2xl')}
                 </div>
             `;
             carousel.innerHTML += slideHTML;
