@@ -652,8 +652,7 @@ async function handleCheckout() {
     if (cart.length === 0) return;
     if (typeof isConnected === 'undefined' || isConnected === false) { window.location.href = '/connexion'; return; }
     if (!(await verifierSessionClient())) {
-        alert("Pour commander, connectez-vous avec un compte CLIENT (votre session a expiré, ou vous n'êtes connecté qu'en tant que livreur ou administrateur).");
-        window.location.href = '/connexion';
+        window.location.href = '/connexion?compte=client';
         return;
     }
     if (cart.some(i => !i.options)) {

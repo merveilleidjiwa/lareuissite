@@ -155,12 +155,12 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::delete('/livreurs/{livreur}', [AdminLivreurController::class, 'destroy'])->name('livreurs.supprimer');
 });
 
-// Facture : accessible par lien signé uniquement (envoyé au client)
+// Facture : lien signé + connexion du client propriétaire (ou admin)
 Route::get('/facture/{commande}', function (\App\Models\Commande $commande) {
     abort_unless($commande->lienFacture(), 404);
 
     return view('client.facture', ['c' => $commande->load('user')]);
-})->middleware('signed:relative')->name('facture');
+})->middleware(['signed:relative', 'facture'])->name('facture');
 
 Route::get('/facture/{commande}/pdf', function (\App\Models\Commande $commande) {
     abort_unless($commande->lienFacture(), 404);
@@ -177,4 +177,4 @@ Route::get('/facture/{commande}/pdf', function (\App\Models\Commande $commande) 
         'Content-Type' => 'application/pdf',
         'Content-Disposition' => 'attachment; filename="facture-'.$commande->id.'.pdf"',
     ]);
-})->middleware(['signed:relative', 'throttle:30,1'])->name('facture.pdf');
+})->middleware(['signed:relative', 'facture', 'throttle:30,1'])->name('facture.pdf');

@@ -48,7 +48,11 @@ class ClientController extends Controller
             $request->session()->regenerate();
             Acces::connecter('client', $user->id, $user->prenom);
 
-            return redirect()->route('produits.index');
+            // Retour à la facture demandée avant la connexion, si elle est bien à ce client
+            $voulue = $request->session()->pull('facture_voulue');
+            $facture = $voulue ? Commande::where('user_id', $user->id)->find($voulue)?->lienFacture() : null;
+
+            return $facture ? redirect($facture) : redirect()->route('produits.index');
         }
 
         return redirect()->back()->withInput($request->only('email'))->with('erreur', 'Identifiants incorrects.');

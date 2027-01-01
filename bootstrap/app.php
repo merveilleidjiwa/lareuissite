@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
             'client' => \App\Http\Middleware\EnsureClient::class,
+            'facture' => \App\Http\Middleware\EnsureAccesFacture::class,
             'livreur' => \App\Http\Middleware\EnsureLivreur::class,
             'livreur.actif' => \App\Http\Middleware\EnsureLivreurActif::class,
         ]);

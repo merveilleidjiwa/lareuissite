@@ -53,6 +53,12 @@
           </div>
       <?php endif; ?>
 
+      <?php if(request('compte') === 'client' && !session('erreur')): ?>
+          <div style="background:#FEF2F2; color:#B91C1C; padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:10px; border:1px solid #FCA5A5;">
+              Connectez-vous avec un compte client pour commander.
+          </div>
+      <?php endif; ?>
+
       <?php if(session('erreur') || !empty($erreur)): ?>
           <div style="background:#FEF2F2; color:#B91C1C; padding:12px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:10px; border:1px solid #FCA5A5;">
               <?php echo htmlspecialchars(session('erreur') ?? $erreur, ENT_QUOTES, 'UTF-8'); ?>
