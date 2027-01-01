@@ -5,7 +5,7 @@
 @section('content')
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div class="bg-white p-8 rounded-[30px] shadow-lg border-l-8 border-green-500">
-            <p class="text-gray-400 text-xs uppercase font-bold">Chiffre d'Affaire</p>
+            <p class="text-gray-400 text-xs uppercase font-bold">Chiffre d'Affaire (articles livrés)</p>
             <h3 class="text-3xl font-black text-green-600">{{ number_format($totalCA, 0, '.', ' ') }} F</h3>
         </div>
         <div class="bg-white p-8 rounded-[30px] shadow-lg border-l-8 border-blue-500">

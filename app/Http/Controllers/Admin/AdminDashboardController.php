@@ -30,7 +30,9 @@ class AdminDashboardController extends Controller
 
         return view('admin.stats', [
             'commandes' => $commandes,
-            'totalCA' => $commandes->sum('total_amount'),
+            // Articles des commandes livrées seulement : la livraison revient au livreur
+            'totalCA' => $commandes->where('status', \App\Support\StatutCommande::LIVREE)
+                ->sum(fn ($c) => $c->sous_total ?: $c->total_amount - $c->frais_livraison),
             'nbCmd' => $commandes->count(),
             'nbLivreursActifs' => \App\Models\Livreur::where('statut', 'actif')->count(),
         ]);

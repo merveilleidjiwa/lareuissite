@@ -33,6 +33,22 @@ class Commande extends Model
         return $this->belongsTo(Livreur::class);
     }
 
+    public function horsZone(): bool
+    {
+        $max = config('livraison.distance_max_km');
+
+        return $max > 0 && $this->distance_km > $max;
+    }
+
+    /** Payée et annulée, ou payée hors zone avant tout départ : la boutique peut la marquer remboursée. */
+    public function remboursable(): bool
+    {
+        $s = \App\Support\StatutCommande::class;
+
+        return $this->paye && ($this->status === $s::ANNULEE
+            || ($this->horsZone() && in_array($this->status, [$s::EN_ATTENTE, $s::PREPARATION], true)));
+    }
+
     /** Paiement Mobile Money déclaré mais pas encore confirmé. */
     public function paiementAVerifier(): bool
     {
@@ -49,7 +65,7 @@ class Commande extends Model
     /** Lien signé vers la facture : disponible dès que la commande n'est plus annulable. */
     public function lienFacture(): ?string
     {
-        if (in_array($this->status, [\App\Support\StatutCommande::EN_ATTENTE, \App\Support\StatutCommande::ANNULEE], true)) {
+        if (in_array($this->status, [\App\Support\StatutCommande::EN_ATTENTE, \App\Support\StatutCommande::ANNULEE, \App\Support\StatutCommande::REMBOURSEE], true)) {
             return null;
         }
 

@@ -19,9 +19,8 @@ small{color:#777}
 @foreach(($c->details ?? []) as $item)
 <tr><td>{{ $item['product']['nom'] ?? 'Article' }}<br><small>{{ $item['details'] ?? '' }}</small></td><td class="p">{{ isset($item['prix']) ? $f($item['prix']) : '' }}</td></tr>
 @endforeach
-<tr><td>Sous-total articles<br><small>{{ $c->paye ? 'payés en ligne' : ($c->mode_paiement === 'livraison' ? ($c->status === S::LIVREE ? 'payés à la livraison' : 'à payer à la livraison') : 'paiement en vérification') }}</small></td><td class="p">{{ $f($c->sous_total) }}</td></tr>
-<tr><td>Livraison<br><small>{{ $c->status === S::LIVREE ? 'réglée au livreur' : 'en espèces au livreur' }}</small></td><td class="p">{{ $c->frais_livraison ? $f($c->frais_livraison) : 'à fixer' }}</td></tr>
-<tr class="total"><td>Total</td><td class="p">{{ $f($c->sous_total + $c->frais_livraison) }}</td></tr>
+<tr class="total"><td>À la boutique (articles)<br><small>{{ $c->paye ? 'payés en ligne' : ($c->mode_paiement === 'livraison' ? ($c->status === S::LIVREE ? 'payés à la livraison' : 'à payer à la livraison') : 'paiement en vérification') }}</small></td><td class="p">{{ $f($c->sous_total) }}</td></tr>
+<tr class="total"><td>Au livreur (livraison)<br><small>{{ $c->status === S::LIVREE ? 'réglée au livreur' : 'en espèces au livreur' }}</small></td><td class="p">{{ $c->frais_livraison ? $f($c->frais_livraison) : 'à fixer' }}</td></tr>
 </table>
 <div class="code">
 @if($c->status === S::LIVREE)

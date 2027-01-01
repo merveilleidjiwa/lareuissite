@@ -32,7 +32,10 @@
                     {{ number_format($c->total_amount, 0, '.', ' ') }} F
                     <br><span class="text-[10px] text-gray-400 font-normal">articles {{ number_format($c->sous_total, 0, '.', ' ') }} (boutique) + livraison {{ $c->frais_livraison ? number_format($c->frais_livraison, 0, '.', ' ') : 'à fixer' }} (livreur)</span>
                     <br>
-                    @if($c->status === S::ANNULEE)
+                    @if($c->horsZone())<span class="inline-block text-[10px] font-bold bg-red-600 text-white px-2 py-0.5 rounded-full">Hors zone : appeler le client</span><br>@endif
+                    @if($c->status === S::REMBOURSEE)
+                        <span class="text-[10px] font-bold text-gray-500">Remboursée</span>
+                    @elseif($c->status === S::ANNULEE)
                         @if($c->paye)<span class="text-[10px] font-bold text-red-600">Payé — à rembourser</span>@else<span class="text-[10px] text-gray-400">Annulée</span>@endif
                     @elseif($c->paye)
                         <span class="text-[10px] text-green-600">Articles payés en ligne</span>
@@ -92,6 +95,12 @@
                         <form method="POST" action="{{ route('admin.commandes.revenu', $c->id) }}" class="mb-2" onsubmit="return confirm('Le colis est-il revenu (ou refait) à la boutique ? La course sera retirée au livreur.');">
                             @csrf
                             <button type="submit" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Colis revenu</button>
+                        </form>
+                    @endif
+                    @if($c->remboursable())
+                        <form method="POST" action="{{ route('admin.commandes.remboursee', $c->id) }}" class="mb-2" onsubmit="return confirm('Avez-vous DÉJÀ remboursé {{ (int) $c->sous_total }} F dans Kkiapay ?');">
+                            @csrf
+                            <button type="submit" class="bg-purple-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Marquer remboursée</button>
                         </form>
                     @endif
                 </td>

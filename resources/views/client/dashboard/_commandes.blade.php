@@ -1,8 +1,8 @@
 @php use App\Support\StatutCommande as S; @endphp
 @forelse($commandes as $c)
     @php
-        $bordure = $c->status === S::LIVREE ? 'border-[#27ae60]' : ($c->status === S::ANNULEE ? 'border-red-400' : 'border-[#F9A825]');
-        $couleur = $c->status === S::LIVREE ? 'text-[#27ae60]' : ($c->status === S::ANNULEE ? 'text-red-500' : 'text-[#F9A825]');
+        $bordure = $c->status === S::LIVREE ? 'border-[#27ae60]' : (in_array($c->status, [S::ANNULEE, S::REMBOURSEE], true) ? 'border-red-400' : 'border-[#F9A825]');
+        $couleur = $c->status === S::LIVREE ? 'text-[#27ae60]' : (in_array($c->status, [S::ANNULEE, S::REMBOURSEE], true) ? 'text-red-500' : 'text-[#F9A825]');
         $especes = $c->mode_paiement === 'livraison';
         $paiement = $especes
             ? ($c->status === S::LIVREE ? 'payé en espèces à la livraison' : 'à payer en espèces à la livraison')
@@ -14,7 +14,7 @@
             <p class="text-xs font-black uppercase {{ $couleur }}">{{ S::libelleClient($c->status) }}</p>
         </div>
         <p class="text-sm text-gray-600 mt-1">Total : <b>{{ number_format($c->total_amount, 0, '.', ' ') }} F</b> — articles {{ number_format($c->sous_total, 0, '.', ' ') }} F ({{ $paiement }})</p>
-        @if(!$especes && $c->status !== S::ANNULEE)
+        @if(!$especes && !in_array($c->status, [S::ANNULEE, S::REMBOURSEE], true))
             <p class="text-xs text-gray-500">Livraison {{ $c->frais_livraison ? number_format($c->frais_livraison, 0, '.', ' ').' F' : '(prix fixé par le livreur)' }} : {{ $c->status === S::LIVREE ? 'réglée au livreur' : 'à remettre en espèces au livreur' }}</p>
         @endif
         @if(S::codeVisible($c->status))

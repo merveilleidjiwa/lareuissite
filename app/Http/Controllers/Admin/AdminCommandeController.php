@@ -24,7 +24,7 @@ class AdminCommandeController extends Controller
                         $w->orWhere('id', (int) $numero);
                     }
                 }))
-                ->orderByRaw('CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END', [StatutCommande::LIVREE, StatutCommande::ANNULEE])
+                ->orderByRaw('CASE WHEN status IN (?, ?) OR (status = ? AND paye = 0) THEN 1 ELSE 0 END', [StatutCommande::LIVREE, StatutCommande::REMBOURSEE, StatutCommande::ANNULEE])
                 ->latest()->orderByDesc('id')
                 ->paginate(8)
                 ->withQueryString()
@@ -108,6 +108,21 @@ class AdminCommandeController extends Controller
 
         return $ok
             ? back()->with('success', "Commande #{$commande->id} remise en préparation.")
+            : back()->with('error', 'Impossible : la commande a changé.');
+    }
+
+    /** À cliquer après le remboursement fait dans le tableau de bord Kkiapay. */
+    public function rembourser(Commande $commande)
+    {
+        if (!$commande->remboursable()) {
+            return back()->with('error', 'Cette commande ne peut pas être marquée remboursée.');
+        }
+
+        $ok = Commande::whereKey($commande->id)->where('status', $commande->status)
+            ->update(['status' => StatutCommande::REMBOURSEE]);
+
+        return $ok
+            ? back()->with('success', "Commande #{$commande->id} marquée remboursée.")
             : back()->with('error', 'Impossible : la commande a changé.');
     }
 

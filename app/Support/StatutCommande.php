@@ -17,6 +17,7 @@ class StatutCommande
     public const EN_LIVRAISON = 'En cours de livraison';
     public const LIVREE = 'Livré';
     public const ANNULEE = 'Annulée';
+    public const REMBOURSEE = 'Remboursée';
 
     /** Statuts où la commande est entre les mains d'un livreur. */
     public const MISSION = [self::VERS_BOUTIQUE, self::A_LA_BOUTIQUE, self::COLIS_REMIS, self::EN_LIVRAISON];
@@ -37,6 +38,7 @@ class StatutCommande
             self::EN_LIVRAISON => 'Votre commande est en route 🛵',
             self::LIVREE => 'Commande livrée ✅',
             self::ANNULEE => 'Commande annulée',
+            self::REMBOURSEE => 'Commande annulée et remboursée',
             default => $statut,
         };
     }
