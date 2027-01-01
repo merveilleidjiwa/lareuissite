@@ -118,6 +118,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::post('/commandes/{commande}/envoyer', [AdminCommandeController::class, 'envoyer'])->name('commandes.envoyer');
     Route::post('/commandes/{commande}/preparer', [AdminCommandeController::class, 'preparer'])->name('commandes.preparer');
 
+    Route::post('/commandes/{commande}/colis-remis', [AdminCommandeController::class, 'colisRemis'])->name('commandes.remis');
+    Route::post('/commandes/{commande}/reprendre', [AdminCommandeController::class, 'reprendre'])->name('commandes.reprendre');
+    Route::post('/commandes/{commande}/colis-revenu', [AdminCommandeController::class, 'colisRevenu'])->name('commandes.revenu');
+
     // Produits
     Route::get('/produits', [AdminProduitController::class, 'index'])->name('produits.index');
     Route::post('/produits', [AdminProduitController::class, 'store'])->name('produits.store');

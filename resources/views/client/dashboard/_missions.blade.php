@@ -52,6 +52,7 @@
         <div class="bg-black/20 rounded-2xl px-4 py-2 mb-4 text-[11px] font-bold uppercase text-[#27ae60]">
             @if($m->status === S::VERS_BOUTIQUE) Étape 1/3 · En route vers la boutique
             @elseif($m->status === S::A_LA_BOUTIQUE) Étape 2/3 · À la boutique — récupérez la commande
+            @elseif($m->status === S::COLIS_REMIS) Étape 2/3 · Colis remis — vous pouvez partir
             @else Étape 3/3 · En route vers le client
             @endif
         </div>
@@ -62,7 +63,7 @@
                      @if($m->latitude && $m->longitude) data-client-lat="{{ $m->latitude }}" data-client-lon="{{ $m->longitude }}" @endif></div>
                 <div class="flex items-center justify-between gap-2 mt-2">
                     <p class="info-trajet text-[11px] text-gray-400"></p>
-                    @if($m->status !== S::A_LA_BOUTIQUE)
+                    @if(!in_array($m->status, [S::A_LA_BOUTIQUE, S::COLIS_REMIS], true))
                         <button type="button" class="btn-itineraire shrink-0 text-[10px] font-bold uppercase text-blue-400 underline" data-id="{{ $m->id }}">↻ Recalculer</button>
                     @endif
                 </div>
@@ -74,6 +75,8 @@
                 <button type="submit" class="w-full bg-[#27ae60] py-4 rounded-2xl font-black uppercase text-sm shadow-lg"><i class="fas fa-store mr-2"></i> Je suis arrivé à la boutique</button>
             </form>
         @elseif($m->status === S::A_LA_BOUTIQUE)
+            <p class="text-center text-sm text-orange-400 font-bold py-3">En attente : la boutique doit confirmer la remise du colis.</p>
+        @elseif($m->status === S::COLIS_REMIS)
             <form method="POST" action="{{ route('livreur.recue', $m->id) }}">
                 @csrf
                 <button type="submit" class="w-full bg-[#27ae60] py-4 rounded-2xl font-black uppercase text-sm shadow-lg"><i class="fas fa-box mr-2"></i> Commande reçue — partir chez le client</button>

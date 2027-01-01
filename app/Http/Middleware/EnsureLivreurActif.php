@@ -14,7 +14,7 @@ class EnsureLivreurActif
     {
         $livreur = Acces::connecte('livreur') ? Livreur::find(Acces::id('livreur')) : null;
 
-        if (!$livreur || $livreur->statut !== 'actif') {
+        if (!$livreur || !$livreur->peutTravailler()) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Compte livreur non actif.'], 403);
             }

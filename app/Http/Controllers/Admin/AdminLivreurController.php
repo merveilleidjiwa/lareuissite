@@ -42,6 +42,10 @@ class AdminLivreurController extends Controller
 
         $livreur->update(['statut' => $livreur->statut === 'actif' ? 'suspendu' : 'actif']);
 
+        if ($livreur->statut === 'suspendu' && $livreur->enMission()) {
+            return back()->with('success', 'Livreur suspendu : aucune nouvelle course. Il peut terminer celle en cours (ou reprenez-la depuis Commandes).');
+        }
+
         return back()->with('success', 'Statut du livreur mis à jour.');
     }
 
@@ -107,6 +111,10 @@ class AdminLivreurController extends Controller
 
     public function destroy(Livreur $livreur)
     {
+        if ($livreur->enMission()) {
+            return back()->with('error', 'Ce livreur a une course en cours : reprenez-la (page Commandes) avant de le supprimer.');
+        }
+
         $livreur->supprimerDocuments();
         $livreur->delete();
 

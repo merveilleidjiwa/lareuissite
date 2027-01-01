@@ -76,6 +76,24 @@
                             <button type="submit" class="bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fas fa-motorcycle mr-1"></i>Envoyer aux livreurs</button>
                         </form>
                     @endif
+                    @if($c->status === S::A_LA_BOUTIQUE)
+                        <form method="POST" action="{{ route('admin.commandes.remis', $c->id) }}" class="mb-2" onsubmit="return confirm('Vous avez bien donné le colis à ce livreur ?');">
+                            @csrf
+                            <button type="submit" class="bg-green-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Colis remis</button>
+                        </form>
+                    @endif
+                    @if(in_array($c->status, [S::VERS_BOUTIQUE, S::A_LA_BOUTIQUE], true))
+                        <form method="POST" action="{{ route('admin.commandes.reprendre', $c->id) }}" class="mb-2" onsubmit="return confirm('Retirer la course à ce livreur et la proposer aux autres ?');">
+                            @csrf
+                            <button type="submit" class="bg-gray-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Reprendre la course</button>
+                        </form>
+                    @endif
+                    @if(in_array($c->status, [S::COLIS_REMIS, S::EN_LIVRAISON], true))
+                        <form method="POST" action="{{ route('admin.commandes.revenu', $c->id) }}" class="mb-2" onsubmit="return confirm('Le colis est-il revenu (ou refait) à la boutique ? La course sera retirée au livreur.');">
+                            @csrf
+                            <button type="submit" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Colis revenu</button>
+                        </form>
+                    @endif
                 </td>
             </tr>
             <tr class="border-b">

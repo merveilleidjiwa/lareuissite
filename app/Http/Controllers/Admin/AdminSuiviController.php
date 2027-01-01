@@ -27,7 +27,7 @@ class AdminSuiviController extends Controller
         $maintenant = now()->timestamp;
         $liste = [];
 
-        foreach (Livreur::where('statut', 'actif')->get() as $l) {
+        foreach (Livreur::whereIn('statut', ['actif', 'suspendu'])->get() as $l) {
             $mission = Commande::where('livreur_id', $l->id)->whereIn('status', StatutCommande::MISSION)->latest('updated_at')->first();
             if (!$mission) {
                 continue;

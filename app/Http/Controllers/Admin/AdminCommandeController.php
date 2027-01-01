@@ -76,6 +76,41 @@ class AdminCommandeController extends Controller
         return back()->with('success', "Paiement de la commande #{$commande->id} confirmé.");
     }
 
+    /** La boutique confirme avoir donné le colis : le livreur peut alors partir. */
+    public function colisRemis(Commande $commande)
+    {
+        $ok = Commande::whereKey($commande->id)->where('status', StatutCommande::A_LA_BOUTIQUE)
+            ->update(['status' => StatutCommande::COLIS_REMIS]);
+
+        return $ok
+            ? back()->with('success', "Colis de la commande #{$commande->id} remis au livreur.")
+            : back()->with('error', 'Impossible : la commande a changé.');
+    }
+
+    /** Colis pas encore remis : la course repart chez tous les livreurs. */
+    public function reprendre(Commande $commande)
+    {
+        $ok = Commande::whereKey($commande->id)
+            ->whereIn('status', [StatutCommande::VERS_BOUTIQUE, StatutCommande::A_LA_BOUTIQUE])
+            ->update(['status' => StatutCommande::PROPOSEE, 'livreur_id' => null, 'accepte_at' => null, 'a_la_boutique_at' => null]);
+
+        return $ok
+            ? back()->with('success', "Course #{$commande->id} reprise et proposée de nouveau aux livreurs.")
+            : back()->with('error', 'Impossible : la commande a changé.');
+    }
+
+    /** Colis déjà remis : à n'utiliser qu'une fois le colis revenu (ou refait) à la boutique. */
+    public function colisRevenu(Commande $commande)
+    {
+        $ok = Commande::whereKey($commande->id)
+            ->whereIn('status', [StatutCommande::COLIS_REMIS, StatutCommande::EN_LIVRAISON])
+            ->update(['status' => StatutCommande::PREPARATION, 'livreur_id' => null, 'accepte_at' => null, 'a_la_boutique_at' => null, 'recupere_at' => null]);
+
+        return $ok
+            ? back()->with('success', "Commande #{$commande->id} remise en préparation.")
+            : back()->with('error', 'Impossible : la commande a changé.');
+    }
+
     /** Dès ce clic, le client ne peut plus annuler. */
     public function preparer(Commande $commande)
     {

@@ -93,10 +93,10 @@
 
         let depuis = null, vers = null;
         if (statut === 'Livreur en route vers la boutique') { depuis = derniere; vers = boutique; }
-        else if (statut === 'En cours de livraison') { depuis = derniere || boutique; vers = client; }
+        else if (statut === 'En cours de livraison' || statut === 'Colis remis au livreur') { depuis = derniere || boutique; vers = client; }
         if (!vers) {
             if (statut === 'En cours de livraison' && info) info.textContent = 'Position du client non partagée : appelez-le pour vous localiser.';
-            if (statut === 'Livreur à la boutique' && info) info.textContent = 'Récupérez la commande, puis appuyez sur « Commande reçue ».';
+            if (statut === 'Livreur à la boutique' && info) info.textContent = 'La boutique doit confirmer la remise du colis.';
             return;
         }
         if (!depuis) { if (info) info.textContent = 'En attente du signal GPS pour tracer l\'itinéraire…'; return; }

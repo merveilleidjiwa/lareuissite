@@ -13,12 +13,13 @@ class StatutCommande
     public const DELAI_ALERTE = 10;
     public const VERS_BOUTIQUE = 'Livreur en route vers la boutique';
     public const A_LA_BOUTIQUE = 'Livreur à la boutique';
+    public const COLIS_REMIS = 'Colis remis au livreur'; // confirmé par la boutique
     public const EN_LIVRAISON = 'En cours de livraison';
     public const LIVREE = 'Livré';
     public const ANNULEE = 'Annulée';
 
     /** Statuts où la commande est entre les mains d'un livreur. */
-    public const MISSION = [self::VERS_BOUTIQUE, self::A_LA_BOUTIQUE, self::EN_LIVRAISON];
+    public const MISSION = [self::VERS_BOUTIQUE, self::A_LA_BOUTIQUE, self::COLIS_REMIS, self::EN_LIVRAISON];
 
     /** Le client ne peut plus annuler dès que la préparation commence. */
     public const ANNULABLE = [self::EN_ATTENTE];
@@ -32,6 +33,7 @@ class StatutCommande
             self::ASSIGNEE => 'Un livreur a été désigné pour votre commande',
             self::VERS_BOUTIQUE => 'Le livreur va récupérer votre commande à la boutique',
             self::A_LA_BOUTIQUE => 'Le livreur est à la boutique',
+            self::COLIS_REMIS => 'Le livreur a reçu votre colis',
             self::EN_LIVRAISON => 'Votre commande est en route 🛵',
             self::LIVREE => 'Commande livrée ✅',
             self::ANNULEE => 'Commande annulée',

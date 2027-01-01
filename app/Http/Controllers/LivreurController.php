@@ -111,7 +111,7 @@ class LivreurController extends Controller
 
     private function missionsDe(Livreur $livreur)
     {
-        if (!$livreur->isActif()) {
+        if (!$livreur->peutTravailler()) {
             return collect();
         }
 
@@ -149,7 +149,7 @@ class LivreurController extends Controller
     public function dashboard()
     {
         $livreur = $this->livreurConnecte();
-        $isActive = $livreur->isActif();
+        $isActive = $livreur->peutTravailler();
         $missions = $this->missionsDe($livreur);
         $gains = $this->gains($livreur);
 
@@ -198,7 +198,9 @@ class LivreurController extends Controller
             return redirect()->route('livreur')->with('error', 'Cette étape n\'est plus possible (la commande a changé).');
         }
 
-        $commande->update(['status' => $vers] + $extra);
+        // mise à jour conditionnelle : la boutique a pu reprendre la course entre-temps
+        Commande::whereKey($commande->id)->where('livreur_id', Acces::id('livreur'))
+            ->whereIn('status', $depuis)->update(['status' => $vers] + $extra);
 
         return redirect()->route('livreur');
     }
@@ -235,7 +237,7 @@ class LivreurController extends Controller
 
     public function commandeRecue(Commande $commande)
     {
-        return $this->transition($commande, [StatutCommande::A_LA_BOUTIQUE], StatutCommande::EN_LIVRAISON, ['recupere_at' => now()]);
+        return $this->transition($commande, [StatutCommande::COLIS_REMIS], StatutCommande::EN_LIVRAISON, ['recupere_at' => now()]);
     }
 
     public function finaliserLivraison(Request $request, Commande $commande)

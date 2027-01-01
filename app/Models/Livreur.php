@@ -34,6 +34,17 @@ class Livreur extends Authenticatable
         return $this->statut === 'actif';
     }
 
+    public function enMission(): bool
+    {
+        return $this->commandes()->whereIn('status', \App\Support\StatutCommande::MISSION)->exists();
+    }
+
+    /** Un livreur suspendu en pleine course peut la terminer, sans en recevoir d'autres. */
+    public function peutTravailler(): bool
+    {
+        return $this->isActif() || ($this->statut === 'suspendu' && $this->enMission());
+    }
+
     /** Supprime les pièces d'identité (fichiers et références) : elles ne sont pas conservées après vérification. */
     public function supprimerDocuments(): void
     {
