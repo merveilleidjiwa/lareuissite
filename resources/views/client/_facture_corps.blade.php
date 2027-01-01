@@ -1,7 +1,8 @@
 @php use App\Support\StatutCommande as S; @endphp
 <table class="entete">
     <tr>
-        <td><strong class="marque">La Réussite Agronomique</strong><br>+229 01 67 42 43 73</td>
+        <td class="logo"><img src="{{ $logo }}" alt="" width="54" height="54"></td>
+        <td><span class="marque">La Réussite</span><br><span class="sous">AGRONOMIQUE</span><br>+229 01 67 42 43 73</td>
         <td class="d titre">FACTURE</td>
     </tr>
 </table>

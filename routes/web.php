@@ -175,7 +175,10 @@ Route::get('/facture/{commande}/pdf', function (\App\Models\Commande $commande) 
         return redirect($commande->lienFacture()); // bibliothèque absente : page imprimable
     }
 
-    $pdf = new \Dompdf\Dompdf();
+    // Les polices sont préparées dans le volume : le dossier vendor peut être en lecture seule
+    $dossier = storage_path('app/dompdf');
+    \Illuminate\Support\Facades\File::ensureDirectoryExists($dossier);
+    $pdf = new \Dompdf\Dompdf(['fontDir' => $dossier, 'fontCache' => $dossier]);
     $pdf->loadHtml(view('client.facture_pdf', ['c' => $commande->load('user')])->render(), 'UTF-8');
     $pdf->setPaper('A5');
     $pdf->render();
