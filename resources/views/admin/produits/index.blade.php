@@ -7,7 +7,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-5 border-b">
         <div>
             <h2 class="font-bold text-gray-800">Catalogue</h2>
-            <p class="text-xs text-gray-400">{{ $produits->count() }} produit(s)</p>
+            <p class="text-xs text-gray-400">{{ $produits->total() }} produit(s)</p>
         </div>
         <a href="{{ route('admin.produits.create') }}" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold uppercase px-5 py-3 rounded-xl"><i class="fas fa-plus mr-2"></i>Ajouter un produit</a>
     </div>
@@ -66,5 +66,6 @@
             </tbody>
         </table>
     </div>
+    <div class="px-6">{{ $produits->links('admin.partials.pagination') }}</div>
 </div>
 @endsection

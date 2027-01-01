@@ -1,4 +1,5 @@
 @php use App\Support\StatutCommande as S; @endphp
+<div id="alertes" data-derniere="{{ $derniere }}" data-retard="{{ $enRetard->implode(',') }}"></div>
 <div class="overflow-x-auto"><table class="w-full text-left text-sm">
     <thead>
         <tr class="text-gray-400 text-xs uppercase border-b">
@@ -90,3 +91,4 @@
         <tbody><tr><td colspan="8" class="py-10 text-center text-gray-400 italic">Aucune commande pour l'instant.</td></tr></tbody>
     @endforelse
 </table></div>
+{{ $commandes->links('admin.partials.pagination') }}

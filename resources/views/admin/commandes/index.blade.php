@@ -17,13 +17,18 @@
         let connus = etat();
         if (window.proposerNotifications) window.proposerNotifications();
         const alerter = (id) => notifier('⚠️ Aucun livreur pour la commande #' + id, { type: 'urgent' });
-        Object.entries(connus).filter(([, s]) => s.endsWith('⚠')).forEach(([id]) => alerter(id));
+        const lire = (racine) => {
+            const a = racine.querySelector('#alertes').dataset;
+            return { derniere: Number(a.derniere), retard: a.retard ? a.retard.split(',') : [] };
+        };
+        let global = lire(zone);
+        global.retard.forEach(alerter);
 
         setInterval(async () => {
             // pas de remplacement pendant que l'admin choisit un livreur
             if (zone.contains(document.activeElement) && ['SELECT', 'INPUT'].includes(document.activeElement.tagName)) return;
             try {
-                const r = await fetch('{{ route('admin.commandes.liste') }}', { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                const r = await fetch('{{ route('admin.commandes.liste') }}' + location.search, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
                 if (r.status === 401 || r.status === 302) { location.reload(); return; }
                 if (!r.ok) return;
                 const html = await r.text();
@@ -31,17 +36,19 @@
                 const nouveau = {};
                 tmp.querySelectorAll('tbody[data-id]').forEach(e => nouveau[e.dataset.id] = e.dataset.status);
 
-                let nouvelles = 0, changements = [];
+                const suivant = lire(tmp);
+                const changements = [];
                 for (const id in nouveau) {
-                    if (!(id in connus)) nouvelles++;
-                    else if (connus[id] !== nouveau[id] && nouveau[id].endsWith('⚠')) alerter(id);
-                    else if (connus[id] !== nouveau[id]) changements.push('#' + id + ' → ' + nouveau[id]);
+                    if (id in connus && connus[id] !== nouveau[id] && !nouveau[id].endsWith('⚠')) changements.push('#' + id + ' → ' + nouveau[id]);
                 }
+                suivant.retard.filter(id => !global.retard.includes(id)).forEach(alerter);
+                const nouvelle = suivant.derniere > global.derniere;
+                global = suivant;
+                if (nouvelle) notifier('🛒 Nouvelle commande !', { type: 'urgent' });
                 if (JSON.stringify(nouveau) !== JSON.stringify(connus)) {
                     zone.innerHTML = tmp.innerHTML;
                     connus = nouveau;
-                    if (nouvelles) notifier('🛒 ' + nouvelles + ' nouvelle(s) commande(s) !', { type: 'urgent' });
-                    else if (changements.length) notifier('Commande ' + changements[0], { type: 'info' });
+                    if (!nouvelle && changements.length) notifier('Commande ' + changements[0], { type: 'info' });
                 } else {
                     // même statuts : on met quand même à jour (paiement confirmé, livreur…)
                     if (zone.innerHTML.length !== tmp.innerHTML.length) zone.innerHTML = tmp.innerHTML;

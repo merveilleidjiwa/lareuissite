@@ -12,7 +12,17 @@ class AdminCommandeController extends Controller
     private function donnees(): array
     {
         return [
-            'commandes' => Commande::with(['user', 'livreur'])->latest()->get(),
+            // Celles à traiter d'abord, les terminées ensuite
+            'commandes' => Commande::with(['user', 'livreur'])
+                ->orderByRaw('CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END', [StatutCommande::LIVREE, StatutCommande::ANNULEE])
+                ->latest()->orderByDesc('id')
+                ->paginate(8)
+                ->withPath(route('admin.commandes.index', [], false)),
+            // Pour les alertes : calculé sur toutes les commandes, pas seulement la page affichée
+            'derniere' => (int) Commande::max('id'),
+            'enRetard' => Commande::where('status', StatutCommande::PROPOSEE)
+                ->where('updated_at', '<=', now()->subMinutes(StatutCommande::DELAI_ALERTE))
+                ->pluck('id'),
         ];
     }
 

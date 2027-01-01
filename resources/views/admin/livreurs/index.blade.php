@@ -61,7 +61,7 @@
 
 <div class="bg-white rounded-[24px] shadow-lg overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-5 border-b">
-        <div><h2 class="font-bold text-gray-800">Livreurs</h2><p class="text-xs text-gray-400">{{ $livreurs->count() }} inscrit(s)</p></div>
+        <div><h2 class="font-bold text-gray-800">Livreurs</h2><p class="text-xs text-gray-400">{{ $livreurs->total() }} inscrit(s)</p></div>
 
     </div>
     @php
@@ -117,6 +117,7 @@
         </tbody>
     </table>
     </div>
+    <div class="px-6">{{ $livreurs->links('admin.partials.pagination') }}</div>
 </div>
 
 <!-- Modal des Détails du Livreur -->

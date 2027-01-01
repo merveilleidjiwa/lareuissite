@@ -28,7 +28,7 @@
     ];
 @endphp
 {{-- Barre fixe : elle ne bouge pas quand on fait défiler la page ; elle défile seule si le menu dépasse l'écran --}}
-<nav class="relative w-full pb-4 md:pb-0 md:w-64 shrink-0 bg-[#1d3b2a] text-white md:sticky md:top-0 md:h-screen md:overflow-y-auto md:self-start">
+<nav class="sticky top-0 z-40 max-h-screen overflow-y-auto w-full pb-4 md:pb-0 md:w-64 shrink-0 bg-[#1d3b2a] text-white md:sticky md:top-0 md:h-screen md:overflow-y-auto md:self-start">
     <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-6 pt-6">
         <img src="{{ asset('logo-reussite.png') }}" alt="Logo" class="w-12 h-12 rounded-full object-cover border-2 border-[#27ae60] bg-white">
         <span class="leading-tight"><span class="block text-2xl font-brand text-[#2ecc71] whitespace-nowrap">La Réussite</span><span class="block text-[10px] tracking-[0.25em] font-black text-[#F9A825] uppercase">Admin</span></span>
@@ -38,6 +38,7 @@
         <a href="{{ route('admin.profil') }}" class="p-2" aria-label="Mon profil" title="Mon profil"><i class="fas fa-circle-user"></i></a>
         <button type="button" class="p-2 w-10 text-2xl" aria-label="Menu" aria-expanded="false" onclick="const m=document.getElementById('menu-admin'), ferme=m.classList.toggle('hidden'); this.setAttribute('aria-expanded', !ferme); this.firstElementChild.className='fas '+(ferme?'fa-bars':'fa-xmark')"><i class="fas fa-bars"></i></button>
     </div>
+    <p class="md:hidden px-6 pt-3 font-bold text-[#F9A825]">@yield('title')</p>
     <div id="menu-admin" class="hidden md:block p-4 space-y-1">
         @foreach($menu as $item)
             @if(isset($item['enfants']))

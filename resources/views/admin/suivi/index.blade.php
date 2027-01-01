@@ -9,7 +9,7 @@
 @section('content')
 <div class="grid lg:grid-cols-3 gap-6">
     <div class="lg:col-span-2 bg-white rounded-[24px] shadow-lg overflow-hidden">
-        <div id="carte" class="h-[70vh] min-h-[420px]"></div>
+        <div id="carte" class="isolate h-[70vh] min-h-[420px]"></div>
     </div>
     <div class="bg-white rounded-[24px] shadow-lg p-6">
         <h2 class="font-bold text-gray-800 mb-1">Courses en cours</h2>

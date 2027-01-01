@@ -16,9 +16,9 @@
         @include('admin.layouts.sidebar')
 
         <main class="flex-1 min-w-0 p-6">
-            <div class="flex items-center justify-between flex-wrap gap-4 mb-6">
+            <div class="hidden md:flex sticky top-0 z-20 bg-brand-light items-center justify-between gap-4 -mx-6 -mt-6 px-6 py-4 mb-4 border-b">
                 <h1 class="text-2xl font-bold text-gray-800">@yield('title')</h1>
-                <div class="hidden md:flex items-center gap-2 text-xl text-gray-600">
+                <div class="flex items-center gap-2 text-xl text-gray-600">
                     <a href="{{ url('/') }}" class="w-10 h-10 flex items-center justify-center rounded-full bg-white shadow hover:text-brand-green" aria-label="Accueil du site" title="Accueil du site"><i class="fas fa-house"></i></a>
                     <a href="{{ route('admin.profil') }}" class="w-10 h-10 flex items-center justify-center rounded-full bg-white shadow hover:text-brand-green" aria-label="Mon profil" title="{{ \App\Support\Acces::nom('admin') }}"><i class="fas fa-circle-user"></i></a>
                 </div>

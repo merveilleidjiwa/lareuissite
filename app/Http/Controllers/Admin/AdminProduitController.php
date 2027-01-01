@@ -15,7 +15,7 @@ class AdminProduitController extends Controller
 
     public function index()
     {
-        $produits = Produit::latest()->get();
+        $produits = Produit::latest()->orderByDesc('id')->paginate(10);
 
         return view('admin.produits.index', compact('produits'));
     }
@@ -161,7 +161,8 @@ class AdminProduitController extends Controller
 
     public function promosIndex()
     {
-        $produits = Produit::all();
+        // Les promos en cours d'abord
+        $produits = Produit::orderByDesc('en_promo')->latest()->orderByDesc('id')->paginate(12);
 
         return view('admin.promos.index', compact('produits'));
     }

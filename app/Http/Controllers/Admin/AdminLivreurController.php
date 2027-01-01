@@ -25,7 +25,9 @@ class AdminLivreurController extends Controller
 
     public function index()
     {
-        $livreurs = Livreur::orderByDesc('created_at')->get();
+        // Les dossiers à valider d'abord
+        $livreurs = Livreur::orderByRaw("CASE WHEN statut = 'en_attente' THEN 0 ELSE 1 END")
+            ->orderByDesc('created_at')->orderByDesc('id')->paginate(10);
 
         return view('admin.livreurs.index', ['livreurs' => $livreurs, 'motifs' => self::MOTIFS]);
     }

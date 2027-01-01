@@ -16,26 +16,11 @@
 @endpush
 
 @section('content')
-@if(session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-6 max-w-[1200px] mx-auto" role="alert">
-            <span class="block sm:inline">{{ session('success') }}</span>
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6 max-w-[1200px] mx-auto">
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>- {{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <div class="max-w-[1200px] mx-auto bg-white p-8 rounded-[30px] shadow-lg border-t-8 border-orange-500">
         <h2 class="text-2xl font-bold mb-6 text-gray-800 uppercase"><i class="fas fa-tags text-orange-500 mr-2"></i> Gestion des Promotions</h2>
         
-        <div class="space-y-4 max-h-[700px] overflow-y-auto pr-2">
-            @if(empty($produits))
+        <div class="space-y-4">
+            @if($produits->isEmpty())
                 <p class="text-gray-400 text-sm italic py-10 text-center">Aucun produit disponible.</p>
             @else
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -76,6 +61,7 @@
                 </div>
             @endif
         </div>
+        {{ $produits->links('admin.partials.pagination') }}
     </div>
 
     <!-- Modal d'ajout de promo -->
