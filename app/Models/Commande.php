@@ -33,6 +33,37 @@ class Commande extends Model
         return $this->belongsTo(Livreur::class);
     }
 
+    /** Lignes prêtes pour la facture : nom, précision, quantité, prix unitaire (ou null), total. */
+    public function lignes(): array
+    {
+        return array_map(function ($a) {
+            $o = $a['options'] ?? [];
+            $total = (float) ($a['prix'] ?? 0);
+            $detail = (string) ($a['details'] ?? '');
+            $n = null;
+            $unite = '';
+            if (($o['type'] ?? '') === 'viande_vivant') {
+                $n = (int) ($o['males'] ?? 0) + (int) ($o['femelles'] ?? 0);
+            } elseif (!empty($o['kg'])) {
+                $n = (float) $o['kg'];
+                $unite = ' kg';
+            } elseif (!empty($o['qty'])) {
+                $n = (int) $o['qty'];
+                $detail = '';
+            }
+            // Mâles et femelles n'ont pas le même prix : pas de prix unitaire s'il y a les deux
+            $mixte = !empty($o['males']) && !empty($o['femelles']);
+
+            return [
+                'nom' => $a['product']['nom'] ?? 'Article',
+                'detail' => $detail,
+                'qte' => $n ? $n.$unite : '—',
+                'unitaire' => ($n && !$mixte) ? $total / $n : null,
+                'total' => $total,
+            ];
+        }, $this->details ?? []);
+    }
+
     public function horsZone(): bool
     {
         $max = config('livraison.distance_max_km');

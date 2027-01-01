@@ -7,7 +7,7 @@
     <div id="commandes-zone" class="bg-white p-6 rounded-[30px] shadow-lg overflow-x-auto">
         @include('admin.commandes._liste')
     </div>
-    <dialog id="details-fenetre" class="rounded-2xl p-6 w-[90vw] max-w-md shadow-2xl backdrop:bg-black/50">
+    <dialog id="details-fenetre" class="rounded-2xl p-6 w-[94vw] max-w-2xl max-h-[85vh] shadow-2xl backdrop:bg-black/50">
         <div id="details-corps"></div>
         <form method="dialog" class="text-right mt-4"><button class="bg-[#27ae60] text-white text-sm font-bold px-4 py-2 rounded-xl">Fermer</button></form>
     </dialog>
@@ -15,7 +15,9 @@
 
 @push('scripts')
 <script>
-    function ouvrirDetails(id) {
+    function ouvrirDetails(id, e) {
+        // un clic sur un bouton ou un lien de la ligne garde son propre rôle
+        if (e && e.target.closest('a, button, form, input, select, template')) return;
         document.getElementById('details-corps').replaceChildren(document.getElementById('details-' + id).content.cloneNode(true));
         document.getElementById('details-fenetre').showModal();
     }
@@ -33,6 +35,7 @@
         let global = lire(zone);
         global.retard.forEach(alerter);
 
+        let dernierHtml = '';
         setInterval(async () => {
             // pas de remplacement pendant que l'admin choisit un livreur
             if (zone.contains(document.activeElement) && ['SELECT', 'INPUT'].includes(document.activeElement.tagName)) return;
@@ -41,6 +44,8 @@
                 if (r.status === 401 || r.status === 302) { location.reload(); return; }
                 if (!r.ok) return;
                 const html = await r.text();
+                if (html === dernierHtml) return; // rien de neuf : on ne redessine pas
+                dernierHtml = html;
                 const tmp = document.createElement('div'); tmp.innerHTML = html;
                 const nouveau = {};
                 tmp.querySelectorAll('tbody[data-id]').forEach(e => nouveau[e.dataset.id] = e.dataset.status);
@@ -60,7 +65,7 @@
                     if (!nouvelle && changements.length) notifier('Commande ' + changements[0], { type: 'info' });
                 } else {
                     // même statuts : on met quand même à jour (paiement confirmé, livreur…)
-                    if (zone.innerHTML.length !== tmp.innerHTML.length) zone.innerHTML = tmp.innerHTML;
+                    zone.innerHTML = tmp.innerHTML;
                 }
             } catch (e) {}
         }, 5000);

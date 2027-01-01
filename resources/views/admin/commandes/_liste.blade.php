@@ -1,7 +1,8 @@
 @php use App\Support\StatutCommande as S; @endphp
 <div id="alertes" data-derniere="{{ $derniere }}" data-retard="{{ $enRetard->implode(',') }}"></div>
-<div class="overflow-auto md:max-h-[calc(100vh-280px)]"><table class="w-full text-left text-sm">
-    <thead class="sticky top-0 bg-white z-10">
+<p class="text-xs text-gray-500 mb-2">Touchez une commande pour voir les produits.</p>
+<div class="overflow-x-auto"><table class="w-full text-left text-sm">
+    <thead>
         <tr class="text-gray-400 text-xs uppercase border-b">
             <th class="pb-3 pr-3">N°</th>
             <th class="pb-3 pr-3">Client</th>
@@ -16,7 +17,7 @@
     @forelse($commandes as $c)
         @php $sansLivreur = $c->status === S::PROPOSEE && $c->updated_at->lte(now()->subMinutes(S::DELAI_ALERTE)); @endphp
         <tbody data-id="{{ $c->id }}" data-status="{{ $c->status }}{{ $sansLivreur ? ' ⚠' : '' }}">
-            <tr class="h-24 border-b align-middle {{ $c->remboursable() ? 'bg-red-100 border-l-8 border-l-red-600' : ($c->status === S::EN_ATTENTE ? 'bg-orange-50' : '') }}">
+            <tr onclick="ouvrirDetails({{ $c->id }}, event)" class="h-16 border-b align-middle cursor-pointer hover:bg-gray-50 {{ $c->remboursable() ? 'bg-red-100 border-l-8 border-l-red-600' : ($c->status === S::EN_ATTENTE ? 'bg-orange-50' : '') }}">
                 <td class="py-2 pr-3 font-bold">#{{ $c->id }}<br><span class="text-[10px] text-gray-400 font-normal">{{ $c->created_at->format('d/m H:i') }}</span></td>
                 <td class="py-2 pr-3">
                     <div class="max-w-[10rem] truncate">{{ $c->user?->prenom }} {{ $c->user?->nom }}</div>
@@ -34,7 +35,7 @@
                     <br><span class="text-[10px] text-gray-400 font-normal">Art. {{ number_format($c->sous_total, 0, '.', ' ') }} · Livr. {{ $c->frais_livraison ? number_format($c->frais_livraison, 0, '.', ' ') : 'à fixer' }}</span>
                     <br>
                     @if($c->status === S::REMBOURSEE)
-                        <span class="text-[10px] font-bold text-gray-500">Remboursée</span>
+                        
                     @elseif($c->status === S::ANNULEE)
                         @if($c->paye)<span class="text-[10px] font-bold text-red-600">À REMBOURSER</span>@else<span class="text-[10px] text-gray-400">Annulée</span>@endif
                     @elseif($c->paye)
@@ -103,15 +104,17 @@
                             <button type="submit" class="bg-red-600 text-white text-xs font-bold px-2 py-1.5 rounded-lg">Rembourser</button>
                         </form>
                     @endif
-                    <button type="button" onclick="ouvrirDetails({{ $c->id }})" class="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-1.5 rounded-lg">Détails ({{ count($c->details ?? []) }})</button>
                     <template id="details-{{ $c->id }}">
                         <h3 class="font-bold mb-3">Commande #{{ $c->id }}</h3>
-                        <ol class="list-decimal pl-5 space-y-2 text-sm">
-                            @foreach(($c->details ?? []) as $item)
-                                <li>{{ $item['product']['nom'] ?? 'Article' }} ({{ $item['details'] ?? '' }}){{ isset($item['prix']) ? ' — '.number_format($item['prix'], 0, '.', ' ').' F' : '' }}</li>
+                        <p class="text-sm mb-3">{{ $c->user?->prenom }} {{ $c->user?->nom }} · {{ $c->user?->telephone }}<br><span class="text-gray-500">{{ $c->shipping_address }}</span></p>
+                        <table class="w-full text-sm">
+                            <tr class="text-xs text-gray-500 border-b"><th class="text-left py-2">Produit</th><th class="text-right px-2">Qté</th><th class="text-right">Total</th></tr>
+                            @foreach($c->lignes() as $l)
+                                <tr class="border-b"><td class="py-2">{{ $loop->iteration }}. {{ $l['nom'] }}@if($l['detail'])<br><span class="text-xs text-gray-500">{{ $l['detail'] }}</span>@endif</td><td class="text-right px-2 whitespace-nowrap">{{ $l['qte'] }}</td><td class="text-right whitespace-nowrap font-bold">{{ number_format($l['total'], 0, '.', ' ') }} F</td></tr>
                             @endforeach
-                        </ol>
-                        <p class="text-xs text-gray-500 mt-3">Adresse : {{ $c->shipping_address }}</p>
+                        </table>
+                        <p class="text-right font-bold mt-3">Articles : {{ number_format($c->sous_total, 0, '.', ' ') }} F</p>
+                        <p class="text-right text-sm text-gray-500">Livraison (au livreur) : {{ $c->frais_livraison ? number_format($c->frais_livraison, 0, '.', ' ').' F' : 'à fixer' }}</p>
                         @if($c->remboursable())
                             <form method="POST" action="{{ route('admin.commandes.remboursee', $c->id) }}" class="mt-4 border-t pt-3" onsubmit="this.confirmation.value = prompt('Avez-vous remboursé vous-même dans Kkiapay ? Tapez REMBOURSE') || ''; return this.confirmation.value !== '';">
                                 @csrf

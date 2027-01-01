@@ -28,7 +28,7 @@ class AdminCommandeController extends Controller
                 }))
                 ->orderByRaw('CASE WHEN status IN (?, ?) OR (status = ? AND paye = 0) THEN 1 ELSE 0 END', [StatutCommande::LIVREE, StatutCommande::REMBOURSEE, StatutCommande::ANNULEE])
                 ->latest()->orderByDesc('id')
-                ->paginate(6)
+                ->paginate(5)
                 ->withQueryString()
                 ->withPath(route('admin.commandes.index', [], false)),
             // Pour les alertes : calculé sur toutes les commandes, pas seulement la page affichée
