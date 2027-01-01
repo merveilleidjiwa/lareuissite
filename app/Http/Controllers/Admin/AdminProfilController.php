@@ -64,6 +64,10 @@ class AdminProfilController extends Controller
         $admin->password = $request->password;
         $admin->save();
         $request->session()->regenerate();
+        if ($request->boolean('deconnecter_autres')) {
+            Acces::couper('admin', $admin->id);
+            Acces::garder('admin');
+        }
 
         return back()->with('success', 'Mot de passe modifié.');
     }

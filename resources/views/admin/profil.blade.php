@@ -46,6 +46,7 @@
             <input type="password" name="password" required placeholder="Nouveau mot de passe (8 caractères min.)" autocomplete="new-password" class="w-full p-3 border rounded-xl bg-gray-50">
             <input type="password" name="password_confirmation" required placeholder="Confirmer le nouveau" autocomplete="new-password" class="w-full p-3 border rounded-xl bg-gray-50">
         </div>
+        @include('partials.deconnecter-autres')
         <button type="submit" class="w-full bg-gray-700 hover:bg-gray-800 text-white font-bold py-3 rounded-xl uppercase text-xs tracking-widest">Modifier le mot de passe</button>
     </form>
     </details>

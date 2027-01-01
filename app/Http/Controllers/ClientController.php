@@ -178,6 +178,10 @@ class ClientController extends Controller
         $user->password = $request->password; // haché par le modèle
         $user->save();
         $request->session()->regenerate();
+        if ($request->boolean('deconnecter_autres')) {
+            Acces::couper('client', $user->id);
+            Acces::garder('client');
+        }
 
         return back()->with('success', 'Votre mot de passe a été modifié.');
     }

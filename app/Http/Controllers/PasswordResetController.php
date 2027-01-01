@@ -45,9 +45,6 @@ class PasswordResetController extends Controller
             $token = Password::broker($c['broker'])->createToken($user);
             $url = route('password.reset', ['type' => $type, 'token' => $token, 'email' => $user->email]);
 
-            // Avec MAIL_MAILER=log (réglage de test), le lien se retrouve dans storage/logs/laravel.log
-            Log::info("LIEN REINITIALISATION ({$type}) pour {$user->email} : {$url}");
-
             try {
                 Mail::raw(
                     "Bonjour,\n\nPour choisir un nouveau mot de passe sur La Réussite, ouvrez ce lien (valable 60 minutes) :\n{$url}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
@@ -81,9 +78,10 @@ class PasswordResetController extends Controller
 
         $status = Password::broker($c['broker'])->reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, string $password) {
+            function ($user, string $password) use ($type) {
                 $user->forceFill(['password' => $password])->setRememberToken(Str::random(60));
                 $user->save();
+                \App\Support\Acces::couper($type, $user->id);
             }
         );
 

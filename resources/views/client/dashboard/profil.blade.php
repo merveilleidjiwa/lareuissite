@@ -54,6 +54,7 @@
             <input type="password" name="ancien_mot_de_passe" required placeholder="Mot de passe actuel" aria-label="Mot de passe actuel" class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 text-sm">
             <input type="password" name="password" required placeholder="Nouveau mot de passe (6 caractères min.)" aria-label="Nouveau mot de passe (6 caractères min.)" class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 text-sm">
             <input type="password" name="password_confirmation" required placeholder="Confirmer le nouveau" aria-label="Confirmer le nouveau" class="w-full p-3 border border-gray-200 rounded-xl bg-gray-50 text-sm">
+            @include('partials.deconnecter-autres')
             <button type="submit" class="bg-gray-700 text-white py-3 rounded-xl font-bold uppercase text-xs">Modifier le mot de passe</button>
         </form>
     </details>

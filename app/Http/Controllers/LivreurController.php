@@ -332,6 +332,10 @@ class LivreurController extends Controller
         $livreur->password = $request->password;   // haché automatiquement par le modèle
         $livreur->save();
         $request->session()->regenerate();
+        if ($request->boolean('deconnecter_autres')) {
+            Acces::couper('livreur', $livreur->id);
+            Acces::garder('livreur');
+        }
 
         return back()->with('success', 'Mot de passe modifié.');
     }

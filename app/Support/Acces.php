@@ -12,12 +12,24 @@ class Acces
 
     public static function connecter(string $role, int $id, string $nom): void
     {
-        session(["auth_{$role}_id" => $id, "auth_{$role}_nom" => $nom]);
+        session(["auth_{$role}_id" => $id, "auth_{$role}_nom" => $nom, "auth_{$role}_depuis" => microtime(true)]);
+    }
+
+    /** Déconnecte tous les appareils d'un compte ouverts avant maintenant. */
+    public static function couper(string $role, int $id): void
+    {
+        \Illuminate\Support\Facades\Storage::disk('local')->put("coupures/{$role}-{$id}", sprintf('%.6F', microtime(true)));
+    }
+
+    /** L'appareil actuel reste connecté après une coupure. */
+    public static function garder(string $role): void
+    {
+        session(["auth_{$role}_depuis" => microtime(true)]);
     }
 
     public static function deconnecter(string $role): void
     {
-        session()->forget(["auth_{$role}_id", "auth_{$role}_nom"]);
+        session()->forget(["auth_{$role}_id", "auth_{$role}_nom", "auth_{$role}_depuis"]);
     }
 
     public static function id(string $role): ?int
@@ -48,7 +60,19 @@ class Acces
 
     public static function connecte(string $role): bool
     {
-        return self::id($role) !== null;
+        $id = self::id($role);
+        if ($id === null) {
+            return false;
+        }
+        $disque = \Illuminate\Support\Facades\Storage::disk('local');
+        $fichier = "coupures/{$role}-{$id}";
+        if ($disque->exists($fichier) && (float) session("auth_{$role}_depuis", 0) < (float) $disque->get($fichier)) {
+            self::deconnecter($role);
+
+            return false;
+        }
+
+        return true;
     }
 
     /** Rôle affiché dans l'en-tête du site public (client en priorité). */
