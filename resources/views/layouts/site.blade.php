@@ -26,7 +26,7 @@
         sandbox: @json((bool) config('services.kkiapay.sandbox'))
     };
 </script>
-<script src="/script.js"></script>
+<script src="/script.js?v={{ filemtime(public_path('script.js')) }}"></script>
     @stack('scripts')
     @hasSection('body_class')
         <script src="/js/page-loader.js"></script>

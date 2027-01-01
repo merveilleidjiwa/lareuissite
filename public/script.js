@@ -926,10 +926,11 @@ function injecterNavigation() {
         // Menu si connecté (avec l'initiale)
         htmlContent += `
             <div class="flex items-center gap-3 bg-gray-50 px-3 py-1 rounded-full border border-gray-100 cursor-pointer" onclick="openProfile()">
-                <div class="w-8 h-8 bg-[#27ae60] text-white rounded-full flex items-center justify-center font-black shadow-sm text-xs">
-                    ${userInitial || 'U'}
+                <div class="w-9 h-9 bg-[#27ae60] text-white rounded-full flex items-center justify-center shadow-sm">
+                    <i class="fas fa-user"></i>
                 </div>
-                <span class="text-[10px] font-bold text-gray-400 uppercase hidden sm:block">Mon Espace</span>
+                <span id="nav-prenom" class="text-sm font-bold text-gray-700 normal-case max-w-[8rem] truncate"></span>
+                <i class="fas fa-chevron-down text-[10px] text-gray-500"></i>
             </div>`;
     } else {
         // Boutons Inscription et Connexion ÉLOIGNÉS
@@ -941,6 +942,9 @@ function injecterNavigation() {
     }
 
     navContainer.innerHTML = htmlContent;
+    // textContent : un prénom saisi par un client ne doit jamais être lu comme du code
+    const prenom = document.getElementById('nav-prenom');
+    if (prenom) prenom.textContent = (typeof userName !== 'undefined' && userName) || 'Mon compte';
     navContainer.className = "hidden lg:flex items-center gap-4 xl:gap-8 font-bold text-sm uppercase";
 }
 
