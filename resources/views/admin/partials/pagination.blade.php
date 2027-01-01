@@ -1,3 +1,6 @@
+@if($paginator->total() > 0)
+    <p class="text-center text-xs text-gray-500 pt-3">{{ $paginator->firstItem() }}–{{ $paginator->lastItem() }} sur {{ $paginator->total() }} · reste {{ $paginator->total() - $paginator->lastItem() }}</p>
+@endif
 @if($paginator->hasPages())
     @php $btn = 'px-4 py-2 rounded-xl text-xs font-bold uppercase'; @endphp
     <div class="flex items-center justify-between gap-2 py-4">

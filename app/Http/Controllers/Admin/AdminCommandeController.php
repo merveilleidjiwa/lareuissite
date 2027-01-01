@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use App\Models\Livreur;
+use App\Support\Kkiapay;
 use App\Support\Recherche;
+use Illuminate\Support\Facades\RateLimiter;
 use App\Support\StatutCommande;
 
 class AdminCommandeController extends Controller
@@ -26,7 +28,7 @@ class AdminCommandeController extends Controller
                 }))
                 ->orderByRaw('CASE WHEN status IN (?, ?) OR (status = ? AND paye = 0) THEN 1 ELSE 0 END', [StatutCommande::LIVREE, StatutCommande::REMBOURSEE, StatutCommande::ANNULEE])
                 ->latest()->orderByDesc('id')
-                ->paginate(8)
+                ->paginate(6)
                 ->withQueryString()
                 ->withPath(route('admin.commandes.index', [], false)),
             // Pour les alertes : calculé sur toutes les commandes, pas seulement la page affichée
@@ -111,19 +113,33 @@ class AdminCommandeController extends Controller
             : back()->with('error', 'Impossible : la commande a changé.');
     }
 
-    /** À cliquer après le remboursement fait dans le tableau de bord Kkiapay. */
+    /**
+     * Rembourse via Kkiapay puis marque la commande. Sans confirmation de Kkiapay, rien ne change.
+     * « manuel » : remboursement déjà fait à la main, à taper en toutes lettres.
+     */
     public function rembourser(Commande $commande)
     {
         if (!$commande->remboursable()) {
-            return back()->with('error', 'Cette commande ne peut pas être marquée remboursée.');
+            return back()->with('error', 'Cette commande ne peut pas être remboursée.');
         }
 
-        $ok = Commande::whereKey($commande->id)->where('status', $commande->status)
-            ->update(['status' => StatutCommande::REMBOURSEE]);
+        if (request()->boolean('manuel')) {
+            if (mb_strtoupper(trim((string) request('confirmation'))) !== 'REMBOURSE') {
+                return back()->with('error', 'Rien n\'a changé : il fallait taper REMBOURSE.');
+            }
+        } else {
+            // Un seul appel par minute et par commande (double clic)
+            if (!RateLimiter::attempt('remboursement:'.$commande->id, 1, fn () => true, 60)) {
+                return back()->with('error', 'Remboursement déjà demandé : attendez une minute.');
+            }
+            if (!$commande->transaction_id || !Kkiapay::rembourser($commande->transaction_id)) {
+                return back()->with('error', "Commande #{$commande->id} NON remboursée : Kkiapay n'a pas confirmé. Vérifiez dans le tableau de bord Kkiapay.");
+            }
+        }
 
-        return $ok
-            ? back()->with('success', "Commande #{$commande->id} marquée remboursée.")
-            : back()->with('error', 'Impossible : la commande a changé.');
+        Commande::whereKey($commande->id)->update(['status' => StatutCommande::REMBOURSEE]);
+
+        return back()->with('success', "Commande #{$commande->id} remboursée.");
     }
 
     /** Dès ce clic, le client ne peut plus annuler. */

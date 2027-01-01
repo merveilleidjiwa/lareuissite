@@ -17,6 +17,37 @@ class Kkiapay
         return (bool) (config('services.kkiapay.private_key') && config('services.kkiapay.secret'));
     }
 
+    /** Rembourse la transaction chez Kkiapay. true seulement si Kkiapay le confirme. */
+    public static function rembourser(string $transactionId): bool
+    {
+        if (!self::configure()) {
+            return false;
+        }
+
+        $base = config('services.kkiapay.base_url')
+            ?: (config('services.kkiapay.sandbox') ? 'https://api-sandbox.kkiapay.me' : 'https://api.kkiapay.me');
+
+        try {
+            $r = Http::timeout(20)->acceptJson()->withHeaders([
+                'X-API-KEY' => config('services.kkiapay.public_key'),
+                'X-PRIVATE-KEY' => config('services.kkiapay.private_key'),
+                'X-SECRET-KEY' => config('services.kkiapay.secret'),
+            ])->post($base.'/api/v1/transactions/revert', ['transactionId' => $transactionId]);
+
+            $ok = $r->successful() && (strtoupper((string) $r->json('code')) === 'SUCCESS'
+                || strtoupper((string) $r->json('description')) === 'REVERTED');
+            if (!$ok) {
+                Log::warning('Kkiapay remboursement HTTP '.$r->status().' : '.$r->body());
+            }
+
+            return $ok;
+        } catch (\Throwable $e) {
+            Log::warning('Kkiapay remboursement impossible : '.$e->getMessage());
+
+            return false;
+        }
+    }
+
     /** @return array{status: string, amount: float}|null */
     public static function verifier(string $transactionId): ?array
     {

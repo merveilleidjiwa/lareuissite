@@ -7,10 +7,18 @@
     <div id="commandes-zone" class="bg-white p-6 rounded-[30px] shadow-lg overflow-x-auto">
         @include('admin.commandes._liste')
     </div>
+    <dialog id="details-fenetre" class="rounded-2xl p-6 w-[90vw] max-w-md shadow-2xl backdrop:bg-black/50">
+        <div id="details-corps"></div>
+        <form method="dialog" class="text-right mt-4"><button class="bg-[#27ae60] text-white text-sm font-bold px-4 py-2 rounded-xl">Fermer</button></form>
+    </dialog>
 @endsection
 
 @push('scripts')
 <script>
+    function ouvrirDetails(id) {
+        document.getElementById('details-corps').replaceChildren(document.getElementById('details-' + id).content.cloneNode(true));
+        document.getElementById('details-fenetre').showModal();
+    }
     // Liste actualisée toutes les 5 s : nouvelle commande = notification, changement de statut = bulle.
     (function () {
         const zone = document.getElementById('commandes-zone');
