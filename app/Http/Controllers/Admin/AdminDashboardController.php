@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Support\Acces;
 use App\Models\Commande;
 use App\Models\Produit;
 use App\Models\User;
@@ -39,7 +40,23 @@ class AdminDashboardController extends Controller
     {
         $admins = Admin::orderBy('name')->get();
 
-        return view('admin.utilisateurs.index', compact('admins'));
+        $principal = Admin::principal();
+
+        return view('admin.utilisateurs.index', compact('admins', 'principal'));
+    }
+
+    public function supprimerAdmin(Admin $admin)
+    {
+        $principal = Admin::principal();
+        abort_unless($principal && $principal->id === Acces::id('admin'), 403, 'Réservé à l\'administrateur principal.');
+
+        if ($admin->id === $principal->id) {
+            return back()->with('error', 'Le compte principal ne peut pas être supprimé.');
+        }
+
+        $admin->delete();
+
+        return back()->with('success', "Administrateur {$admin->name} supprimé.");
     }
 
     public function addAdminForm()

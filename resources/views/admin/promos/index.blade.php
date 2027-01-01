@@ -16,6 +16,7 @@
 @endpush
 
 @section('content')
+    @include('admin.partials.recherche', ['aide' => 'Nom ou catégorie'])
     <div class="max-w-[1200px] mx-auto bg-white p-8 rounded-[30px] shadow-lg border-t-8 border-orange-500">
         <h2 class="text-2xl font-bold mb-6 text-gray-800 uppercase"><i class="fas fa-tags text-orange-500 mr-2"></i> Gestion des Promotions</h2>
         

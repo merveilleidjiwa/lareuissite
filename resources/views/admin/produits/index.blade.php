@@ -3,6 +3,7 @@
 @section('title', 'Liste des produits')
 
 @section('content')
+@include('admin.partials.recherche', ['aide' => 'Nom ou catégorie'])
 <div class="bg-white rounded-[24px] shadow-lg overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-5 border-b">
         <div>

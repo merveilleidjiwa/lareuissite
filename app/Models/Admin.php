@@ -17,4 +17,11 @@ class Admin extends Authenticatable
     protected $casts = [
         'password' => 'hashed',
     ];
+
+    public static function principal(): ?self
+    {
+        $email = config('admin.principal');
+
+        return ($email ? self::where('email', $email)->first() : null) ?? self::orderBy('id')->first();
+    }
 }

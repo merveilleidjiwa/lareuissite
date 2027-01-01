@@ -11,7 +11,7 @@ class EnsureAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!Acces::connecte('admin')) {
+        if (!Acces::adminValide()) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Connexion requise (admin).'], 401);
             }

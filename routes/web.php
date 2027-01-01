@@ -101,6 +101,7 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/stats', [AdminDashboardController::class, 'stats'])->name('stats');
     Route::get('/administrateurs', [AdminDashboardController::class, 'adminsIndex'])->name('admins.index');
+    Route::delete('/administrateurs/{admin}', [AdminDashboardController::class, 'supprimerAdmin'])->name('admins.supprimer');
     Route::get('/ajouter-admin', [AdminDashboardController::class, 'addAdminForm'])->name('ajouter_admin');
 
     // Livraison : tarifs et suivi en direct des livreurs

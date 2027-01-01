@@ -27,6 +27,20 @@ class Acces
         return $v ? (int) $v : null;
     }
 
+    /** Connecté en admin ET le compte existe toujours : un admin supprimé est coupé tout de suite. */
+    public static function adminValide(): bool
+    {
+        if (!self::connecte('admin')) {
+            return false;
+        }
+        if (\App\Models\Admin::whereKey(self::id('admin'))->exists()) {
+            return true;
+        }
+        self::deconnecter('admin');
+
+        return false;
+    }
+
     public static function nom(string $role): ?string
     {
         return session("auth_{$role}_nom");

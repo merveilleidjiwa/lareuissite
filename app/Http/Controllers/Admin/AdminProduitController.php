@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Categorie;
 use App\Models\Produit;
 use App\Models\Slide;
+use App\Support\Recherche;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -15,7 +16,8 @@ class AdminProduitController extends Controller
 
     public function index()
     {
-        $produits = Produit::latest()->orderByDesc('id')->paginate(10);
+        $produits = Recherche::appliquer(Produit::query(), (string) request('q'), ['nom', 'categorie', 'sous_categorie'])
+            ->latest()->orderByDesc('id')->paginate(10)->withQueryString();
 
         return view('admin.produits.index', compact('produits'));
     }
@@ -162,7 +164,8 @@ class AdminProduitController extends Controller
     public function promosIndex()
     {
         // Les promos en cours d'abord
-        $produits = Produit::orderByDesc('en_promo')->latest()->orderByDesc('id')->paginate(12);
+        $produits = Recherche::appliquer(Produit::query(), (string) request('q'), ['nom', 'categorie'])
+            ->orderByDesc('en_promo')->latest()->orderByDesc('id')->paginate(12)->withQueryString();
 
         return view('admin.promos.index', compact('produits'));
     }

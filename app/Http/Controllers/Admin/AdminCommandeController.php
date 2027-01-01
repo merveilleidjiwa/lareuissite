@@ -5,18 +5,29 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
 use App\Models\Livreur;
+use App\Support\Recherche;
 use App\Support\StatutCommande;
 
 class AdminCommandeController extends Controller
 {
     private function donnees(): array
     {
+        $q = trim((string) request('q'));
         return [
             // Celles à traiter d'abord, les terminées ensuite
             'commandes' => Commande::with(['user', 'livreur'])
+                // « #47 » ou « 47 » : numéro de commande ; sinon nom ou téléphone du client
+                ->when($q !== '', fn ($liste) => $liste->where(function ($w) use ($q) {
+                    $numero = ltrim($q, '#');
+                    $w->whereHas('user', fn ($u) => Recherche::appliquer($u, $q, ['prenom', 'nom'], 'telephone'));
+                    if (ctype_digit($numero)) {
+                        $w->orWhere('id', (int) $numero);
+                    }
+                }))
                 ->orderByRaw('CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END', [StatutCommande::LIVREE, StatutCommande::ANNULEE])
                 ->latest()->orderByDesc('id')
                 ->paginate(8)
+                ->withQueryString()
                 ->withPath(route('admin.commandes.index', [], false)),
             // Pour les alertes : calculé sur toutes les commandes, pas seulement la page affichée
             'derniere' => (int) Commande::max('id'),

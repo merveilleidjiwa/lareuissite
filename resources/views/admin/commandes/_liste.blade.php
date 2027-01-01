@@ -88,7 +88,7 @@
             </tr>
         </tbody>
     @empty
-        <tbody><tr><td colspan="8" class="py-10 text-center text-gray-400 italic">Aucune commande pour l'instant.</td></tr></tbody>
+        <tbody><tr><td colspan="8" class="py-10 text-center text-gray-400 italic">{{ request('q') ? 'Aucune commande trouvée.' : 'Aucune commande pour l\'instant.' }}</td></tr></tbody>
     @endforelse
 </table></div>
 {{ $commandes->links('admin.partials.pagination') }}

@@ -3,6 +3,7 @@
 @section('title', 'Commandes')
 
 @section('content')
+    @include('admin.partials.recherche', ['aide' => 'N° de commande, nom ou téléphone'])
     <div id="commandes-zone" class="bg-white p-6 rounded-[30px] shadow-lg overflow-x-auto">
         @include('admin.commandes._liste')
     </div>

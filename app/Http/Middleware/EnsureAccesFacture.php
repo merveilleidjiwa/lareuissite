@@ -14,7 +14,7 @@ class EnsureAccesFacture
     {
         $commande = $request->route('commande');
 
-        if (Acces::connecte('admin') || (Acces::connecte('client') && (int) $commande->user_id === Acces::id('client'))) {
+        if (Acces::adminValide() || (Acces::connecte('client') && (int) $commande->user_id === Acces::id('client'))) {
             return $next($request);
         }
 

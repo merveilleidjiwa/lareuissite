@@ -10,11 +10,17 @@
     </div>
     <div class="overflow-x-auto"><table class="w-full text-sm">
         <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-400">
-            <tr><th class="px-6 py-3 text-left">Nom</th><th class="px-4 py-3 text-left">Email</th><th class="px-6 py-3 text-left">Créé le</th></tr>
+            <tr><th class="px-6 py-3 text-left">Nom</th><th class="px-4 py-3 text-left">Email</th><th class="px-6 py-3 text-left">Créé le</th><th class="px-6 py-3"></th></tr>
         </thead>
         <tbody class="divide-y divide-gray-100">
             @foreach($admins as $a)
-                <tr class="hover:bg-green-50/50"><td class="px-6 py-3 font-bold">{{ $a->name }}</td><td class="px-4 py-3 text-gray-600">{{ $a->email }}</td><td class="px-6 py-3 text-xs text-gray-400">{{ $a->created_at?->format('d/m/Y') }}</td></tr>
+                <tr class="hover:bg-green-50/50"><td class="px-6 py-3 font-bold">{{ $a->name }}@if($a->id === $principal?->id) <span class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Principal</span>@endif</td><td class="px-4 py-3 text-gray-600">{{ $a->email }}</td><td class="px-6 py-3 text-xs text-gray-400">{{ $a->created_at?->format('d/m/Y') }}</td><td class="px-6 py-3 text-right">
+                    @if($principal?->id === \App\Support\Acces::id('admin') && $a->id !== $principal->id)
+                        <form method="POST" action="{{ route('admin.admins.supprimer', $a->id) }}" onsubmit="return confirm('Supprimer cet administrateur ?');">@csrf @method('DELETE')
+                            <button type="submit" class="w-9 h-9 rounded-lg text-red-400 hover:bg-red-50 hover:text-red-600" aria-label="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                        </form>
+                    @endif
+                </td></tr>
             @endforeach
         </tbody>
     </table></div>

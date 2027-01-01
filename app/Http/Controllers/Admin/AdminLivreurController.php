@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Livreur;
+use App\Support\Recherche;
 use App\Support\Acces;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -26,8 +27,9 @@ class AdminLivreurController extends Controller
     public function index()
     {
         // Les dossiers à valider d'abord
-        $livreurs = Livreur::orderByRaw("CASE WHEN statut = 'en_attente' THEN 0 ELSE 1 END")
-            ->orderByDesc('created_at')->orderByDesc('id')->paginate(10);
+        $livreurs = Recherche::appliquer(Livreur::query(), (string) request('q'), ['name', 'email'], 'phone')
+            ->orderByRaw("CASE WHEN statut = 'en_attente' THEN 0 ELSE 1 END")
+            ->orderByDesc('created_at')->orderByDesc('id')->paginate(10)->withQueryString();
 
         return view('admin.livreurs.index', ['livreurs' => $livreurs, 'motifs' => self::MOTIFS]);
     }
