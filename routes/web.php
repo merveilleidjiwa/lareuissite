@@ -23,14 +23,14 @@ Route::get('/contact', [ClientController::class, 'contact'])->name('contact');
 
 // Authentification client
 Route::get('/connexion', [ClientController::class, 'loginForm'])->name('login');
-Route::post('/connexion', [ClientController::class, 'login']);
+Route::post('/connexion', [ClientController::class, 'login'])->middleware('throttle:connexion');
 Route::get('/inscription', [ClientController::class, 'registerForm'])->name('register');
 Route::post('/inscription', [ClientController::class, 'register']);
 Route::post('/logout', [ClientController::class, 'logout'])->name('logout');
 
 // Mot de passe oublié (type = client | livreur | admin)
 Route::get('/mot-de-passe-oublie/{type}', [PasswordResetController::class, 'requestForm'])->whereIn('type', ['client', 'livreur', 'admin'])->name('password.request');
-Route::post('/mot-de-passe-oublie/{type}', [PasswordResetController::class, 'sendLink'])->whereIn('type', ['client', 'livreur', 'admin'])->name('password.email');
+Route::post('/mot-de-passe-oublie/{type}', [PasswordResetController::class, 'sendLink'])->whereIn('type', ['client', 'livreur', 'admin'])->middleware('throttle:reinitialisation')->name('password.email');
 Route::get('/reinitialiser/{type}/{token}', [PasswordResetController::class, 'resetForm'])->whereIn('type', ['client', 'livreur', 'admin'])->name('password.reset');
 Route::post('/reinitialiser/{type}', [PasswordResetController::class, 'reset'])->whereIn('type', ['client', 'livreur', 'admin'])->name('password.update');
 
@@ -39,7 +39,7 @@ Route::get('/postuler_livreur', fn () => view('client.auth.postuler_livreur'))->
 Route::get('/inscription_livreur', [LivreurController::class, 'registerForm'])->name('livreur.signup');
 Route::post('/inscription_livreur', [LivreurController::class, 'register'])->name('livreur.signup.submit');
 Route::get('/connexion_livreur', [LivreurController::class, 'loginForm'])->name('livreur.login');
-Route::post('/connexion_livreur', [LivreurController::class, 'login'])->name('livreur.login.submit');
+Route::post('/connexion_livreur', [LivreurController::class, 'login'])->middleware('throttle:connexion')->name('livreur.login.submit');
 
 // Produits et Promos (public)
 Route::get('/produits', [ProduitController::class, 'index'])->name('produits.index');
@@ -90,7 +90,7 @@ Route::middleware('livreur.actif')->prefix('livreur/missions')->name('livreur.')
 // Admin : connexion publique, tout le reste protégé par le middleware 'admin'.
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/connexion', [AdminAuthController::class, 'loginForm'])->name('login');
-    Route::post('/connexion', [AdminAuthController::class, 'login'])->name('login.submit');
+    Route::post('/connexion', [AdminAuthController::class, 'login'])->middleware('throttle:connexion')->name('login.submit');
 });
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {

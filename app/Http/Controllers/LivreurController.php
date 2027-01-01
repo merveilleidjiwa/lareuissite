@@ -9,6 +9,7 @@ use App\Support\Acces;
 use App\Support\StatutCommande;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 
 class LivreurController extends Controller
@@ -247,11 +248,23 @@ class LivreurController extends Controller
 
         $request->validate(['code' => 'required|digits:6']);
 
-        // Preuve de livraison : le client donne son code de confirmation au livreur.
-        if (!hash_equals((string) $commande->code_confirmation, (string) $request->code)) {
-            return back()->withErrors(['code' => 'Code de confirmation incorrect. Demandez-le au client.']);
+        // 5 erreurs sur une commande : saisie bloquée 15 minutes
+        $cle = 'code-livraison:'.$commande->id;
+        if (RateLimiter::tooManyAttempts($cle, 5)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($cle) / 60);
+
+            return back()->withErrors(['code' => "Commande #{$commande->id} bloquée après 5 erreurs. Réessayez dans {$minutes} min."]);
         }
 
+        // Preuve de livraison : le client donne son code de confirmation au livreur.
+        if (!hash_equals((string) $commande->code_confirmation, (string) $request->code)) {
+            RateLimiter::hit($cle, 900);
+            $reste = RateLimiter::remaining($cle, 5);
+
+            return back()->withErrors(['code' => "Code incorrect pour la commande #{$commande->id}. ".($reste ? "Il reste {$reste} essai(s)." : 'Saisie bloquée 15 minutes.')]);
+        }
+
+        RateLimiter::clear($cle);
         $commande->update(['status' => StatutCommande::LIVREE, 'livree_at' => now()]);
 
         return redirect()->route('livreur')->with('success', 'Livraison confirmée.');

@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,6 +24,26 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->copierImagesInitiales();
+        $this->limiterLesEssais();
+    }
+
+    /** Connexions : 5 essais par minute. Emails de réinitialisation : 1 par minute et 5 par heure. */
+    private function limiterLesEssais(): void
+    {
+        $refus = fn (string $message) => fn (Request $r) => back()
+            ->withInput($r->only('email'))->with('erreur', $message)->with('error', $message);
+        $email = fn (Request $r) => mb_strtolower((string) $r->input('email'));
+
+        RateLimiter::for('connexion', fn (Request $r) => Limit::perMinute(5)
+            ->by($r->path().'|'.$email($r).'|'.$r->ip())
+            ->response($refus('Trop de tentatives. Réessayez dans une minute.')));
+
+        RateLimiter::for('reinitialisation', fn (Request $r) => [
+            Limit::perMinute(1)->by('min|'.$r->path().'|'.$email($r))
+                ->response($refus('Un email vient déjà d\'être demandé. Patientez une minute.')),
+            Limit::perHour(5)->by('heure|'.$r->path().'|'.$email($r))
+                ->response($refus('Trop de demandes. Réessayez dans une heure.')),
+        ]);
     }
 
     /**
