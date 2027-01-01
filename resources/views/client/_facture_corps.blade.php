@@ -1,3 +1,4 @@
+@php use App\Support\StatutCommande as S; @endphp
 <table class="entete">
     <tr>
         <td><strong class="marque">La Réussite Agronomique</strong><br>+229 01 67 42 43 73</td>
