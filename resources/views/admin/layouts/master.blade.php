@@ -46,5 +46,6 @@
 
     <script src="/js/notify.js"></script>
     @stack('scripts')
+<script src="/js/oeil-mdp.js"></script>
 </body>
 </html>

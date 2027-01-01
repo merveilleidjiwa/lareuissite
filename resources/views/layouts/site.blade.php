@@ -31,5 +31,6 @@
     @hasSection('body_class')
         <script src="/js/page-loader.js"></script>
     @endif
+<script src="/js/oeil-mdp.js"></script>
 </body>
 </html>

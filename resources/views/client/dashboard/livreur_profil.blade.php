@@ -165,5 +165,6 @@
     <script>
         proposerNotifications(document.getElementById('zone-notif'));
     </script>
+<script src="/js/oeil-mdp.js"></script>
 </body>
 </html>
